@@ -1,0 +1,17 @@
+@layer base, components;
+@import "@halo-dev/content-css/content.css";
+
+.halo-content {
+  --halo-content-font-size: 1.0625rem;
+  --halo-content-link: var(--accent);
+  --halo-content-link-hover: var(--ink);
+  --halo-content-focus: var(--accent);
+  --halo-content-muted: var(--ink-2);
+  --halo-content-border: var(--rule);
+  --halo-content-surface: var(--bg-raised);
+  --halo-content-code-bg: var(--bg-raised);
+  --halo-content-code-text: var(--ink);
+  --halo-content-code-block-bg: #1a1410;
+  --halo-content-code-block-text: #f8f8f2;
+  --halo-content-image-radius: 10px;
+}

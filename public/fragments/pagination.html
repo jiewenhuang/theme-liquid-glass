@@ -1,0 +1,25 @@
+<nav
+  th:fragment="pagination(items)"
+  th:if="${items.totalPages gt 1}"
+  class="pagination"
+  th:attr="aria-label=#{pagination.label}"
+>
+  <a
+    th:if="${items.hasPrevious()}"
+    th:href="@{${items.prevUrl}}"
+    class="pagination__prev"
+  >
+    &larr; <span th:text="#{pagination.newer}"></span>
+  </a>
+  <span
+    class="pagination__info"
+    th:text="|${items.page} / ${items.totalPages}|"
+  ></span>
+  <a
+    th:if="${items.hasNext()}"
+    th:href="@{${items.nextUrl}}"
+    class="pagination__next"
+  >
+    <span th:text="#{pagination.older}"></span> &rarr;
+  </a>
+</nav>

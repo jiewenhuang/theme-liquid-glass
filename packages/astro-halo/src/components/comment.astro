@@ -1,0 +1,25 @@
+---
+import { renderDialectElement } from "../renderer/render-element.ts";
+import {
+  assertNoChildContent,
+  validateCommentProps,
+} from "../renderer/validate-props.ts";
+import type { CommentProps } from "./types.ts";
+
+type Props = CommentProps;
+
+const content = Astro.slots.has("default")
+  ? await Astro.slots.render("default")
+  : "";
+
+validateCommentProps(Astro.props);
+assertNoChildContent("halo.comment", content);
+
+const html = renderDialectElement({
+  tag: "halo:comment",
+  attributes: Astro.props,
+  selfClosing: true,
+});
+---
+
+<Fragment set:html={html} />

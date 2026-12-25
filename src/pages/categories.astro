@@ -1,0 +1,19 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout pageTitleKey="categories.title">
+  <nav class="taxonomy-list" th:attr="aria-label=#{categories.title}">
+    <div th:each="category : ${categories}" class="taxonomy-list__item">
+      <a
+        class="taxonomy-list__link"
+        th:href="@{${category.status.permalink}}"
+        th:text="${category.spec.displayName}"
+      ></a>
+      <span
+        class="taxonomy-list__count"
+        th:text="${category.postCount == 1} ? #{posts.one} : #{posts.count(${category.postCount})}"
+      ></span>
+    </div>
+  </nav>
+</Layout>

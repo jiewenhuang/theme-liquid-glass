@@ -1,0 +1,14 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <Fragment slot="head">
+    <title th:text="${site.title}"></title>
+  </Fragment>
+
+  <HaloBlock th:replace="~{fragments/post-list}" />
+
+  <HaloBlock th:replace="~{fragments/pagination :: pagination(${posts})}" />
+</Layout>

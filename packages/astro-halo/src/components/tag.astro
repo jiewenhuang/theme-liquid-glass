@@ -1,0 +1,23 @@
+---
+import {
+  renderDialectElement,
+  validateDialectTagName,
+} from "../renderer/render-element.ts";
+import type { TagProps } from "./types.ts";
+
+type Props = TagProps;
+
+const { as, ...attributes } = Astro.props as Props;
+validateDialectTagName(as);
+
+const hasContent = Astro.slots.has("default");
+const content = hasContent ? await Astro.slots.render("default") : "";
+const html = renderDialectElement({
+  tag: as,
+  attributes,
+  content,
+  selfClosing: !hasContent || content.trim().length === 0,
+});
+---
+
+<Fragment set:html={html} />

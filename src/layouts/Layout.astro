@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+
+interface Props {
+  pageTitle?: string;
+  pageTitleKey?: string;
+  contentClass?: string;
+}
+
+const { pageTitle, pageTitleKey, contentClass } = Astro.props;
+const titleMessage = pageTitleKey && `#{${pageTitleKey}}`;
+---
+
+<!doctype html>
+<html th:lang="${#locale.toLanguageTag}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script is:inline>
+      (function () {
+        var stored = localStorage.getItem("theme");
+        var prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        const dark = stored === "dark" || (!stored && prefersDark);
+        document.documentElement.classList.add(dark ? "dark" : "light");
+      })();
+    </script>
+    {titleMessage && (
+      <title th:text={`|${titleMessage} - \${site.title}|`}></title>
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <Header />
+    <main class="layout-main">
+      <article
+        class="page-shell"
+        th:attr="data-resource-group=${_resourceReference?.group},data-resource-kind=${_resourceReference?.kind},data-resource-name=${_resourceReference?.name}"
+      >
+        {(titleMessage || pageTitle) && (
+          <header class="page-heading">
+            <h1 th:text={titleMessage}>{pageTitle}</h1>
+          </header>
+        )}
+        <div class:list={["page-content", contentClass]}>
+          <slot />
+        </div>
+      </article>
+    </main>
+    <Footer />
+  </body>
+</html>

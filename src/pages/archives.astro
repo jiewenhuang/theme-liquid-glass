@@ -1,0 +1,47 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout pageTitleKey="archives.title">
+  <section class="archive-list" th:attr="aria-label=#{archives.title}">
+    <HaloBlock th:each="archive : ${archives.items}">
+      <HaloBlock th:each="month : ${archive.months}">
+        <div class="archive-group">
+          <h2
+            class="archive-group__year"
+            th:text="|${archive.year} · ${month.month}|"
+          ></h2>
+          <ul class="archive-group__items">
+            <li th:each="post : ${month.posts}" class="archive-entry">
+              <span
+                class="archive-entry__date"
+                th:text="${#dates.format(post.spec.publishTime, 'MM/dd')}"
+              ></span>
+              <div>
+                <h3 class="archive-entry__title">
+                  <a
+                    th:href="@{${post.status.permalink}}"
+                    th:text="${post.spec.title}"
+                  ></a>
+                </h3>
+                <p
+                  class="archive-entry__summary"
+                  th:text="${post.status.excerpt}"
+                ></p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </HaloBlock>
+    </HaloBlock>
+
+    <div
+      th:if="${archives.total == 0}"
+      class="archive-empty"
+      th:text="#{posts.empty}"
+    ></div>
+  </section>
+
+  <HaloBlock th:replace="~{fragments/pagination :: pagination(${archives})}" />
+</Layout>

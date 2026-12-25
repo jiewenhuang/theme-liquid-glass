@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout pageTitleKey="tags.title">
+  <div class="tag-cloud" role="list" th:attr="aria-label=#{tags.title}">
+    <a
+      th:each="tag : ${tags}"
+      class="tag-pill"
+      role="listitem"
+      th:href="@{${tag.status.permalink}}"
+    >
+      <span th:text="${tag.spec.displayName}"></span>
+      <span class="tag-pill__count" th:text="${tag.postCount}"></span>
+    </a>
+  </div>
+</Layout>

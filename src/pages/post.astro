@@ -1,0 +1,31 @@
+---
+import { HaloBlock, HaloComment } from "@halo-sigs/astro-halo/components";
+import PostNavigation from "../components/PostNavigation.astro";
+import Layout from "../layouts/Layout.astro";
+import "../styles/content.css";
+---
+
+<Layout>
+  <Fragment slot="head">
+    <title th:text="|${post.spec.title} - ${site.title}|"></title>
+  </Fragment>
+
+  <div class="page-heading">
+    <h1 th:text="${post.spec.title}"></h1>
+    <p class="page-meta">
+      <span th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"></span>
+    </p>
+  </div>
+
+  <div class="halo-content" th:utext="${post.content.content}"></div>
+
+  <PostNavigation />
+
+  <HaloBlock th:if="${haloCommentEnabled}">
+    <HaloComment
+      group="content.halo.run"
+      kind="Post"
+      th:attr="name=${post.metadata.name}"
+    />
+  </HaloBlock>
+</Layout>

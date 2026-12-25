@@ -1,0 +1,59 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+---
+
+<HaloBlock th:with="cursor=${postFinder.cursor(post.metadata.name, {sort: {'spec.publishTime,desc', 'metadata.name,asc'}})}">
+  <nav
+    th:if="${cursor.hasPrevious() or cursor.hasNext()}"
+    class="post-navigation"
+    th:attr="aria-label=#{posts.navigation}"
+  >
+    <a
+      th:if="${cursor.hasPrevious()}"
+      rel="prev"
+      th:href="@{${cursor.previous.status.permalink}}"
+    >
+      <span th:text="#{posts.previous}"></span>
+      <strong th:text="${cursor.previous.spec.title}"></strong>
+    </a>
+    <a
+      th:if="${cursor.hasNext()}"
+      rel="next"
+      th:href="@{${cursor.next.status.permalink}}"
+    >
+      <span th:text="#{posts.next}"></span>
+      <strong th:text="${cursor.next.spec.title}"></strong>
+    </a>
+  </nav>
+</HaloBlock>
+
+<style>
+  .post-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.5rem;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  a[rel="next"] {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  span {
+    display: block;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+</style>

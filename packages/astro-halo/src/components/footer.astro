@@ -1,0 +1,21 @@
+---
+import { renderDialectElement } from "../renderer/render-element.ts";
+import { assertNoChildContent } from "../renderer/validate-props.ts";
+import type { FooterProps } from "./types.ts";
+
+type Props = FooterProps;
+
+const content = Astro.slots.has("default")
+  ? await Astro.slots.render("default")
+  : "";
+
+assertNoChildContent("halo.footer", content);
+
+const html = renderDialectElement({
+  tag: "halo:footer",
+  attributes: Astro.props,
+  selfClosing: true,
+});
+---
+
+<Fragment set:html={html} />

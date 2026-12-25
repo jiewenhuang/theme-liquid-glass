@@ -1,0 +1,21 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <Fragment slot="head">
+    <title th:text="|${category.spec.displayName} - ${site.title}|"></title>
+  </Fragment>
+
+  <div class="page-heading">
+    <h1 th:text="${category.spec.displayName}"></h1>
+    <p class="page-meta">
+      <span th:text="${posts.total == 1} ? #{posts.one} : #{posts.count(${posts.total})}"></span>
+    </p>
+  </div>
+
+  <HaloBlock th:replace="~{fragments/post-list}" />
+
+  <HaloBlock th:replace="~{fragments/pagination :: pagination(${posts})}" />
+</Layout>

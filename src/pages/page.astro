@@ -1,0 +1,28 @@
+---
+import { HaloBlock, HaloComment } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+import "../styles/content.css";
+---
+
+<Layout>
+  <Fragment slot="head">
+    <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
+  </Fragment>
+
+  <div class="page-heading">
+    <h1 th:text="${singlePage.spec.title}"></h1>
+    <p class="page-meta">
+      <span th:text="${#dates.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></span>
+    </p>
+  </div>
+
+  <div class="halo-content" th:utext="${singlePage.content.content}"></div>
+
+  <HaloBlock th:if="${haloCommentEnabled}">
+    <HaloComment
+      group="content.halo.run"
+      kind="SinglePage"
+      th:attr="name=${singlePage.metadata.name}"
+    />
+  </HaloBlock>
+</Layout>

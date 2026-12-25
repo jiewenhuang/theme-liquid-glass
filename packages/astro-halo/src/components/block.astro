@@ -1,0 +1,15 @@
+---
+import { renderDialectElement } from "../renderer/render-element.ts";
+import type { BlockProps } from "./types.ts";
+
+type Props = BlockProps;
+
+const content = await Astro.slots.render("default");
+const html = renderDialectElement({
+  tag: "th:block",
+  attributes: Astro.props,
+  content,
+});
+---
+
+<Fragment set:html={html} />

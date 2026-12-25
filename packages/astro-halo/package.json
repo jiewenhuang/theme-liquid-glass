@@ -1,0 +1,23 @@
+{
+  "name": "@halo-sigs/astro-halo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components": "./src/components/index.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "parse5": "^8.1.1"
+  },
+  "devDependencies": {
+    "astro": "7.5.3",
+    "vite": "^8.4.6"
+  },
+  "peerDependencies": {
+    "astro": "^7.1.0"
+  }
+}
