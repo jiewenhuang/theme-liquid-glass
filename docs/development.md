@@ -340,9 +340,23 @@ pnpm run package   # 重新构建、校验并打包
 
 1. 发布前更新 `theme.yaml` 的 `spec.version` 和更新日志。可用 `HALO_RELEASE_TAG=v1.0.0 pnpm run package` 在本地检查版本并生成安装包，再按上文步骤在 Halo 验收。
 2. 选择包含该工作流且已验收的提交，创建并发布 GitHub Release。标签必须与主题版本一致，允许加前缀 `v`。例如 `1.0.0` 和 `v1.0.0` 都对应 `spec.version: "1.0.0"`。预发布版本也需精确匹配，例如 `v1.0.0-rc.1` 对应 `1.0.0-rc.1`。
-3. 发布后，在 Actions 中查看 **Halo theme package**。工作流从标签对应的源码重新打包，校验成功后将主题 ZIP 附加到该 Release 的 **Assets**。版本不符会中止打包，已有的同名附件不会被覆盖。工作流使用仓库自带的 `GITHUB_TOKEN`，不向 Halo 应用市场推送。
+3. 发布后，在 Actions 中查看 **Halo theme package**。工作流从标签对应的源码重新打包，校验成功后将主题 ZIP 附加到该 Release 的 **Assets**。版本不符会中止打包，已有的同名附件不会被覆盖。默认只用仓库自带的 `GITHUB_TOKEN` 上传 GitHub 附件。
 
 打包范围遵循 [Halo 构建与打包指南](https://docs.halo.run/developer-guide/theme/packaging)。本项目将生产模板放在 `dist/templates/`，因此上传时只选择 `dist/*.zip`。
+
+### 可选的 Halo 应用市场自动发布
+
+自动发布默认关闭。按 [Halo 官方发布指南](https://docs.halo.run/developer-guide/app-store/publish-app) 完成首次上架审核后，在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 中依次配置以下三项。
+
+| 类型     | 名称                    | 设置方法                                                                                                               |
+| -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Variable | `HALO_APP_ID`           | 填写 Halo 官网应用管理页面中该主题的应用 ID，格式为 `app-…`。                                                          |
+| Secret   | `HALO_PAT`              | 在 Halo 官网个人中心创建个人令牌，只勾选「应用市场开发者 → 版本管理」。只存入仓库 Secret，勿提交到源码或填入主题设置。 |
+| Variable | `HALO_APPSTORE_ENABLED` | 填入 `true` 启用。删除该变量或改为 `false` 即可关闭。                                                                  |
+
+启用后，GitHub 附件上传成功才会运行 [Halo 官方发布 Action](https://github.com/halo-sigs/reusable-workflows/tree/v5.0.1/app-store-release-action)。它复用同一个 ZIP，读取包内的版本号和 Halo 兼容范围，并同步 Release 说明。**标为 Pre-release 的版本也会同步，并保留预发布标记。** PR、单独推送标签和 Release 草稿都不会触发同步。
+
+若已启用但缺少应用 ID 或令牌，应用市场任务会报错，GitHub 上的安装包仍可下载。补齐配置后可重跑失败任务。若发布请求已发出，请先在应用管理页面确认该版本的状态，避免重复提交。
 
 ## 其他脚本
 

@@ -57,3 +57,35 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$RELEASE_TAG" dist/*.zip --repo "$GITHUB_REPOSITORY"
+
+  appstore:
+    name: Publish to Halo App Store
+    needs: upload
+    if: github.event_name == 'release' && vars.HALO_APPSTORE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Halo App Store configuration
+        env:
+          HALO_APP_ID: ${{ vars.HALO_APP_ID }}
+          HAS_HALO_PAT: ${{ secrets.HALO_PAT != '' }}
+        run: |
+          if [[ "$HALO_APP_ID" != app-?* ]]; then
+            echo "::error::Set the HALO_APP_ID repository variable to the Halo App Store application ID (app-...)."
+            exit 1
+          fi
+          if [[ "$HAS_HALO_PAT" != true ]]; then
+            echo "::error::Set the HALO_PAT repository secret with Halo App Store version management permission."
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: theme-package
+          path: dist
+      - uses: halo-sigs/reusable-workflows/app-store-release-action@045a5dd72c61775ea923c0a3a58576f680143430 # v5.0.1
+        with:
+          github-token: ${{ github.token }}
+          app-id: ${{ vars.HALO_APP_ID }}
+          release-id: ${{ github.event.release.id }}
+          assets-dir: dist
+          halo-pat: ${{ secrets.HALO_PAT }}
