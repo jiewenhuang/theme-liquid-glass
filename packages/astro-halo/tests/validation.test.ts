@@ -95,7 +95,7 @@ test("rejects development-only URLs and markers but permits regular Halo links",
     DEV_MARKER,
     "/@vite/client",
     "http://localhost:4555/src/file.ts",
-    "http://[::1]:44321/node_modules/vue",
+    "http://[::1]:44321/node_modules/react",
     "https://proxy.test/styles",
   ]) {
     assert.throws(

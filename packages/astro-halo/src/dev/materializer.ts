@@ -19,7 +19,7 @@ import {
   projectRoutes,
   type FixedRoute,
 } from "../routes/discovery.ts";
-import { affectedEntrypoints } from "./change-impact.ts";
+import { affectedEntrypoints, isClientStyle } from "./change-impact.ts";
 import {
   AtomicFilePublisher,
   type FileUpdate,
@@ -28,17 +28,6 @@ import {
 } from "./publisher.ts";
 import { listenerOrigin, renderRoutes } from "./renderer.ts";
 import { GenerationBatch, GenerationScheduler } from "./scheduler.ts";
-
-const CLIENT_STYLE_EXTENSIONS = new Set([
-  ".css",
-  ".less",
-  ".pcss",
-  ".postcss",
-  ".sass",
-  ".scss",
-  ".styl",
-  ".stylus",
-]);
 
 export interface MaterializerOptions {
   debounceMs: number;
@@ -171,8 +160,7 @@ export class TemplateMaterializer {
     ) {
       batch.refreshRoutes = true;
     } else {
-      if (CLIENT_STYLE_EXTENSIONS.has(path.extname(file).toLowerCase()))
-        return false;
+      if (isClientStyle(file)) return false;
       // Follow workspace imports too. Only unknown modules use the src/ fallback.
       const { ssr, client } = options.server.environments;
       const modules = ssr?.moduleGraph.getModulesByFile(file);
