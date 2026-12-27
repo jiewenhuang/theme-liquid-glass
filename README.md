@@ -1,4 +1,10 @@
-# Liquid Glass
+<h1 align="center">Liquid Glass</h1>
+
+<p align="center">
+  <a href="https://www.halo.run/"><img alt="Halo 最低版本" src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjiewenhuang%2Ftheme-liquid-glass%2Fmain%2Ftheme.yaml&amp;query=%24.spec.requires&amp;label=Halo&amp;color=359568"></a>
+  <a href="https://github.com/jiewenhuang/theme-liquid-glass/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/jiewenhuang/theme-liquid-glass?color=3973c6"></a>
+  <a href="LICENSE"><img alt="GPL-3.0 许可证" src="https://img.shields.io/github/license/jiewenhuang/theme-liquid-glass?color=8364af"></a>
+</p>
 
 一款适用于 **Halo 2.28.1 及以上版本**的个人博客主题。桌面可以选单栏或双栏，手机自动切到单栏。浅色和深色模式各用一张壁纸，链接、菜单和按钮可以跟着壁纸换色。
 
@@ -10,7 +16,7 @@
 
 ## 安装与升级
 
-1. 确认站点运行 Halo **2.28.1 或更高版本**。版本发布后，从 [GitHub Releases](https://github.com/jiewenhuang/theme-liquid-glass/releases) 的 **Assets** 下载 `theme-liquid-glass-1.0.0.zip`，保留 ZIP 格式。发布前可按下方说明从源码打包。
+1. 确认站点运行 Halo **2.28.1 或更高版本**。从 [最新正式版](https://github.com/jiewenhuang/theme-liquid-glass/releases/latest) 的 **Assets** 下载 `theme-liquid-glass-<版本号>.zip`，保留 ZIP 格式。
 2. 在 Halo 控制台的「主题」中上传安装包，预览后启用 **Liquid Glass**。
 3. 在「主题 → Liquid Glass → 设置」中选择首页布局、壁纸和页脚，保存后刷新站点。
 

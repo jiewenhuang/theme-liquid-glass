@@ -9,6 +9,7 @@ import { pathExists, walkFiles } from "../packages/astro-halo/src/files.ts";
 const files = Object.create(null);
 files["theme.yaml"] = await fs.readFile("theme.yaml");
 files["LICENSE"] = await fs.readFile("LICENSE");
+files["screenshot.png"] = await fs.readFile("screenshot.png");
 const theme = parse(files["theme.yaml"].toString("utf8"));
 const name = theme?.metadata?.name;
 const version = theme?.spec?.version;
@@ -57,7 +58,9 @@ for (const file of await walkFiles(templates)) {
   );
   files[`templates/${relative}`] = content;
 }
-if (!index.has("index.html")) throw new Error("Missing templates/index.html");
+for (const file of ["index.html", "layout.html"]) {
+  if (!index.has(file)) throw new Error(`Missing templates/${file}`);
+}
 validateFragments(index);
 
 const output = `dist/${name}-${version}.zip`;

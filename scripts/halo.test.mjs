@@ -139,7 +139,29 @@ test(
       return html;
     }
 
+    const screenshot = `/themes/${metadata.name}/screenshot.png`;
+    function verifyLayout() {
+      const { status } = JSON.parse(
+        api("/apis/theme.halo.run/v1alpha1/themes/" + metadata.name),
+      );
+      assert.equal(status.pageLayout?.state, "SUPPORTED");
+      assert.equal(status.screenshot, screenshot);
+    }
+
     const home = await eventually(() => page("/"));
+    await t.test(
+      "Halo recognizes the page layout and serves its preview",
+      async () => {
+        await eventually(verifyLayout);
+        const expected = readFileSync("screenshot.png");
+        const bytes = execFileSync(
+          "docker",
+          ["exec", id, "curl", "-fsS", "--max-time", "15", base + screenshot],
+          { maxBuffer: expected.length + 1024 },
+        );
+        assert.ok(bytes.equals(expected), "Halo must serve the packaged PNG");
+      },
+    );
     assert.doesNotMatch(home, /data-resource-name=/);
     assert.doesNotMatch(home, /home-sidebar/);
     assert.doesNotMatch(home, /href="\/(?:moments|photos|links)"/);
@@ -766,6 +788,7 @@ test(
         assert.ok(originalIds.length >= 4);
         const verify = () =>
           eventually(() => {
+            verifyLayout();
             const active = JSON.parse(api(themeConfig));
             // The installer may fill in missing defaults, but never overwrite a saved field.
             for (const [group, values] of Object.entries(settings))
@@ -818,6 +841,7 @@ test(
         install();
         json(themeConfig, "PUT", previous);
         await eventually(() => {
+          verifyLayout();
           assert.match(page("/archives/newest"), /class="halo-content"/);
           assert.deepEqual(posts(), originalIds);
         });
@@ -930,6 +954,23 @@ test(
           assert.ok(form.includes('role="alert">Invalid</p>'));
           assert.ok(page("/links?applied=success").includes('role="status"'));
           assert.ok(!page("/links").includes('class="link-apply" open'));
+        });
+      },
+    );
+    await t.test(
+      "PluginLinks renders its own template inside the theme layout",
+      async () => {
+        // Only the disposable container has this override moved out of the way.
+        const templates = `/root/.halo2/themes/${metadata.name}/templates`;
+        docker("exec", id, "mv", templates + "/links.html", "/tmp/links.html");
+        api(theme + "/reload", "-X", "PUT");
+        await eventually(() => {
+          const html = page("/links");
+          assert.equal(html.match(/<title>/g)?.length, 1);
+          assert.match(html, /<title>[^<]+ - Liquid Glass<\/title>/);
+          assert.match(html, /<style>\s*\.links nav [\s\S]*<\/head>/);
+          assert.match(html, /<section class="links">[\s\S]*Another site/);
+          assert.match(html, /class="wallpaper"/);
         });
       },
     );

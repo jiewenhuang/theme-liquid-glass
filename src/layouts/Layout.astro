@@ -5,6 +5,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import { HaloFooter } from "@halo-sigs/astro-halo/components";
 
 interface Props {
+  fragment?: string;
   pageTitle?: string;
   pageTitleKey?: string;
   contentClass?: string;
@@ -16,6 +17,7 @@ const titleMessage = pageTitleKey && `#{${pageTitleKey}}`;
 
 <!doctype html>
 <html
+  th:fragment={Astro.props.fragment}
   th:lang="${#locale.toLanguageTag}"
   th:with="appearance=${theme.config.appearance},separate=${appearance?.accentMode == 'separate'},baseColor=${appearance?.accent ?: ''},nightColor=${appearance?.accentDark ?: ''}"
   th:attr="data-accent=${(separate or appearance?.accentMode == 'custom') and baseColor.matches('#[0-9a-fA-F]{6}') ? baseColor : null},data-accent-dark=${separate and nightColor.matches('#[0-9a-fA-F]{6}') ? nightColor : null}"
