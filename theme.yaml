@@ -10,6 +10,7 @@ spec:
   description: 支持单栏与双栏、沉浸式背景和液态玻璃导航的 Halo 个人博客主题。
   logo: /themes/theme-liquid-glass/assets/prism.svg
   homepage: https://github.com/jiewenhuang/theme-liquid-glass
+  repo: https://github.com/jiewenhuang/theme-liquid-glass.git
   issues: https://github.com/jiewenhuang/theme-liquid-glass/issues
   settingName: theme-liquid-glass-setting
   configMapName: theme-liquid-glass-config

@@ -32,7 +32,7 @@ const titleMessage = pageTitleKey && `#{${pageTitleKey}}`;
       th:if="${#strings.isEmpty(site.favicon)}"
       rel="icon"
       type="image/svg+xml"
-      href="/themes/theme-liquid-glass/assets/prism.svg"
+      th:href="@{/assets/prism.svg}"
     />
     <script is:inline>
       (() => {
@@ -90,14 +90,14 @@ const titleMessage = pageTitleKey && `#{${pageTitleKey}}`;
         class="day"
         th:classappend="${!#strings.isEmpty(dayWall) ? 'custom' : null}"
         alt=""
-        th:src="${dayWall ?: '/themes/theme-liquid-glass/assets/iris.webp'}"
+        th:src="${dayWall ?: #theme.assets('/iris.webp')}"
       />
       <img
         th:if="${!shared}"
         class="night"
         th:classappend="${!#strings.isEmpty(nightWall) ? 'custom' : null}"
         alt=""
-        th:src="${nightWall ?: '/themes/theme-liquid-glass/assets/iris-dark.webp'}"
+        th:src="${nightWall ?: #theme.assets('/iris-dark.webp')}"
       />
       <img class="custom" th:if="${shared}" alt="" th:src="${dayWall}" />
       <span class="veil"></span>

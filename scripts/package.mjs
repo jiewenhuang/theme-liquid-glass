@@ -29,6 +29,21 @@ if (releaseTag && releaseTag !== version && releaseTag !== `v${version}`) {
   );
 }
 
+// Keep the README usable without shipping the source tree or preview gallery.
+const repo = theme.spec.repo.replace(/\.git$/, "");
+const ref = releaseTag || "main";
+const readme = await fs.readFile("README.md", "utf8");
+files["README.md"] = Buffer.from(
+  readme
+    .replaceAll("docs/images/", `${repo}/raw/${ref}/docs/images/`)
+    .replaceAll("](docs/", `](${repo}/blob/${ref}/docs/`)
+    .replaceAll("](CHANGELOG.md)", `](${repo}/blob/${ref}/CHANGELOG.md)`)
+    .replaceAll(
+      "](src/components/liquid-glass/LICENSE)",
+      "](templates/assets/liquid-glass-LICENSE.txt)",
+    ),
+);
+
 for (const optional of ["settings.yaml", "settings.yml"]) {
   if (await pathExists(optional)) files[optional] = await fs.readFile(optional);
 }

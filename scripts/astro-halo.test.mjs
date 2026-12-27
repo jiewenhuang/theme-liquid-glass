@@ -82,6 +82,7 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
     "pnpm-workspace.yaml",
     "tsconfig.json",
     "LICENSE",
+    "README.md",
     "screenshot.png",
     "theme.yaml",
     "settings.yaml",
@@ -209,6 +210,20 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
     read("theme.yaml"),
   );
   assert.equal(Buffer.from(contents["LICENSE"]).toString(), read("LICENSE"));
+  assert.equal(spec.repo, `${spec.homepage}.git`);
+  const readme = Buffer.from(contents["README.md"]).toString();
+  assert.match(readme, /## 安装与升级/);
+  assert.ok(
+    readme.includes(
+      `${spec.homepage}/raw/${env.HALO_RELEASE_TAG}/docs/images/cover.webp`,
+    ),
+  );
+  assert.doesNotMatch(readme, /(?:\]\(|src=")(?:docs\/|src\/|CHANGELOG\.md)/);
+  const single = Buffer.from(contents["templates/page.html"]).toString();
+  assert.match(
+    single,
+    /class="story-comments"[^>]*th:if="\$\{haloCommentEnabled\}"[\s\S]*?<halo:comment group="content.halo.run" kind="SinglePage"/,
+  );
   assert.equal(
     Buffer.from(
       contents["templates/assets/liquid-glass-LICENSE.txt"],
@@ -238,7 +253,7 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
   for (const [file, bytes] of Object.entries(contents)) {
     assert.match(
       file,
-      /^(?:LICENSE$|screenshot\.png$|(?:theme|settings)\.yaml$|templates\/|i18n\/[\w-]+\.properties$)/,
+      /^(?:LICENSE$|README\.md$|screenshot\.png$|(?:theme|settings)\.yaml$|templates\/|i18n\/[\w-]+\.properties$)/,
     );
     assert.doesNotMatch(file, /\.astro-halo-/);
     if (file.endsWith(".html")) {

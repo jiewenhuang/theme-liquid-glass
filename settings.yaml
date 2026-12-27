@@ -151,6 +151,11 @@ spec:
           label: 启用液态玻璃与换色动效
           value: true
           help: 控制导航、操作按钮组、分类选择器、分页和明暗切换。启用减少动态效果、减少透明度或提高卡片对比度时使用静态样式。
+        - $formkit: checkbox
+          name: builtinNav
+          label: 使用内置导航
+          value: false
+          help: 默认使用 Halo 主菜单。如果站点已删除全部菜单，请开启此项，直接显示首页、归档、标签、分类及已启用的插件入口。
     - group: footer
       label: 页脚
       formSchema:

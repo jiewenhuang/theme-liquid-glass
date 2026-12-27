@@ -1,6 +1,6 @@
 ---
 import PageHead from "../components/PageHead.astro";
-import { HaloBlock, HaloComment } from "@halo-sigs/astro-halo/components";
+import CollectionComments from "../components/CollectionComments.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -22,11 +22,5 @@ import Layout from "../layouts/Layout.astro";
 
   <div class="halo-content" th:utext="${singlePage.content.content}"></div>
 
-  <HaloBlock th:if="${haloCommentEnabled}">
-    <HaloComment
-      group="content.halo.run"
-      kind="SinglePage"
-      th:attr="name=${singlePage.metadata.name}"
-    />
-  </HaloBlock>
+  <CollectionComments kind="SinglePage" />
 </Layout>

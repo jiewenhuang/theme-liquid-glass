@@ -11,6 +11,7 @@ import Layout from "../layouts/Layout.astro";
     title="${tag.spec.displayName}"
     path="${tag.status.permalink + pageSuffix}"
     pager="posts"
+    description="${#strings.trim(tag.spec.description ?: '') ?: (site.seo.description ?: site.subtitle)}"
     image="${tag.spec.cover}"
   />
 
