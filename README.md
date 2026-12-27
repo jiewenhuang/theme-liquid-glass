@@ -32,7 +32,7 @@ pnpm install --frozen-lockfile
 pnpm run package
 ```
 
-将生成的 `dist/theme-liquid-glass-1.0.0.zip` 上传到 Halo。GitHub 的「Download ZIP」和「Source code (zip)」都是源码包，需先完成构建。运行博客只需 Halo。
+将生成的 `dist/theme-liquid-glass-1.0.1.zip` 上传到 Halo。GitHub 的「Download ZIP」和「Source code (zip)」都是源码包，需先完成构建。运行博客只需 Halo。
 
 </details>
 

@@ -305,7 +305,7 @@ pnpm run package
 docker compose -f docker-compose.yaml -f docker-compose.preview.yaml up -d
 ```
 
-打开 [Halo 控制台](http://localhost:8090/console/)，上传并启用 `dist/theme-liquid-glass-1.0.0.zip`。此后可用 `docker compose start` 重启现有容器。
+打开 [Halo 控制台](http://localhost:8090/console/)，上传并启用 `dist/theme-liquid-glass-1.0.1.zip`。此后可用 `docker compose start` 重启现有容器。
 
 首次使用工作区挂载时，按下列步骤启用主题。
 
@@ -336,7 +336,7 @@ pnpm build     # 仅构建生产模板
 pnpm run package   # 重新构建、校验并打包
 ```
 
-`pnpm build` 只写入 `dist/templates/`。`pnpm run package` 根据 `theme.yaml` 的 `metadata.name` 和 `spec.version` 生成 `dist/theme-liquid-glass-1.0.0.zip`。按照 [Halo 主题目录规范](https://docs.halo.run/developer-guide/theme/structure)，预览图 `screenshot.png` 与 `theme.yaml` 同在 ZIP 根目录。安装包还包含 `README.md`、`LICENSE`、`settings.yaml`、`i18n/*.properties` 和生产版 `templates/`。包内 README 的预览图和开发文档链接使用 `spec.repo` 对应的仓库，发布时指向对应标签，本地打包时指向 `main`。
+`pnpm build` 只写入 `dist/templates/`。`pnpm run package` 根据 `theme.yaml` 的 `metadata.name` 和 `spec.version` 生成 `dist/theme-liquid-glass-1.0.1.zip`。按照 [Halo 主题目录规范](https://docs.halo.run/developer-guide/theme/structure)，预览图 `screenshot.png` 与 `theme.yaml` 同在 ZIP 根目录。安装包还包含 `README.md`、`LICENSE`、`settings.yaml`、`i18n/*.properties` 和生产版 `templates/`。包内 README 的预览图和开发文档链接使用 `spec.repo` 对应的仓库，发布时指向对应标签，本地打包时指向 `main`。
 
 打包时会检查预览图、`templates/index.html` 和 `templates/layout.html` 是否存在，以及 `i18n/default.properties` 是否存在且非空。检查失败会中止打包。可以保持 `pnpm dev` 运行。请将成功打包后生成的 ZIP 上传到 Halo 控制台，避免直接压缩工作区。
 
@@ -346,7 +346,7 @@ pnpm run package   # 重新构建、校验并打包
 
 [打包工作流](../.github/workflows/release.yaml) 会在目标分支为 `main` 的 PR 上安装锁定依赖、执行 `pnpm run package` 并检查 ZIP 完整性。PR 只验证构建。单独推送标签或保存 Release 草稿都不会上传附件。
 
-1. 发布前更新 `theme.yaml` 的 `spec.version` 和更新日志。可用 `HALO_RELEASE_TAG=v1.0.0 pnpm run package` 在本地检查版本并生成安装包，再按上文步骤在 Halo 验收。
+1. 发布前更新 `theme.yaml` 的 `spec.version` 和更新日志。可用 `HALO_RELEASE_TAG=v1.0.1 pnpm run package` 在本地检查版本并生成安装包，再按上文步骤在 Halo 验收。
 2. 选择包含该工作流且已验收的提交，创建并发布 GitHub Release。标签必须与主题版本一致，允许加前缀 `v`。例如 `1.0.0` 和 `v1.0.0` 都对应 `spec.version: "1.0.0"`。预发布版本也需精确匹配，例如 `v1.0.0-rc.1` 对应 `1.0.0-rc.1`。
 3. 发布后，在 Actions 中查看 **Halo theme package**。工作流从标签对应的源码重新打包，校验成功后将主题 ZIP 附加到该 Release 的 **Assets**。版本不符会中止打包，已有的同名附件不会被覆盖。默认只用仓库自带的 `GITHUB_TOKEN` 上传 GitHub 附件。
 
