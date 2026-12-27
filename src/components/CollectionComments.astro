@@ -1,10 +1,11 @@
 ---
 import { HaloComment } from "@halo-sigs/astro-halo/components";
 interface Props {
-  kind: "Moment" | "Photo" | "Plugin";
+  kind: "SinglePage" | "Moment" | "Photo" | "Plugin";
 }
 const { kind } = Astro.props;
 const subject = {
+  SinglePage: ["content.halo.run", "name=${singlePage.metadata.name}"],
   Moment: ["moment.halo.run", "name=${moment.metadata.name}"],
   Photo: ["core.halo.run", "name=${photo.metadata.name}"],
   Plugin: ["plugin.halo.run", "name=${pluginName}"],

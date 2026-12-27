@@ -28,7 +28,7 @@ Liquid Glass 是一款面向 [Halo](https://www.halo.run/) 的个人博客主题
 
 在「主题设置 → SEO 与分享」中可分别启用以下功能。新安装时两项均默认关闭，已有插件提供同类标签时请保留对应开关为关闭状态。
 
-- **规范地址与社交分享** 输出 canonical、Open Graph 和 Twitter Card。翻页链接使用当前页地址，分享图片优先采用内容封面或作者头像，其次使用站点 Logo。两者均为空时省略图片标签。
+- **规范地址与社交分享** 输出 canonical、Open Graph 和 Twitter Card。翻页链接使用当前页地址，分享图片优先采用内容封面或作者头像，其次使用站点 Logo。两者均为空时省略图片标签。标签详情页优先使用标签描述，留空时依次读取站点 SEO 描述和副标题。
 - **文章结构化数据** 仅在文章详情页输出 BlogPosting JSON-LD，包括标题、规范地址、作者及发布时间等信息。
 
 两项均使用 Halo 的外部访问地址，上线前请将它配置为公开域名。描述、关键词和站点抓取策略由 Halo 管理。错误页禁止收录，不输出分享信息或文章结构化数据。更多说明见 [Halo 主题 SEO 指南](https://docs.halo.run/developer-guide/theme/seo)。
@@ -55,7 +55,7 @@ Liquid Glass 是一款面向 [Halo](https://www.halo.run/) 的个人博客主题
 | 图库管理 | 2.1.2    | [图库](http://localhost:8090/photos)  | 按分组筛选，详情保留原图比例，可连续浏览和返回原分组 |
 | 链接管理 | 2.6.0    | [链接](http://localhost:8090/links)   | 按分组排列，未分组站点单列为一组，支持评论和友链申请 |
 
-没有设置主菜单时，主题会根据已启用的插件显示默认入口。已有主菜单的站点请在 Halo 菜单管理中按需加入 `/moments`、`/photos`、`/links`。桌面端超出的栏目收进「更多」，手机端在主菜单里展开。
+主菜单没有菜单项时，主题显示首页、归档、标签、分类及已启用的插件入口。Halo 2.28.1 在站点完全没有菜单时调用 `menuFinder.getPrimary()` 会报错，此时可开启「外观 → 使用内置导航」跳过主菜单查询。使用自定义菜单的站点请在 Halo 菜单管理中按需加入 `/moments`、`/photos`、`/links`。桌面端超出的栏目收进「更多」，手机端在主菜单里展开。
 
 筛选和分页由 Swup 局部更新，关闭 JavaScript 后仍可使用普通链接。友链申请需同时开启链接管理插件里的申请和访客提交开关。表单交由插件校验和审核。
 
@@ -154,6 +154,8 @@ src/pages/index.astro        →   templates/index.html  →   Thymeleaf 注入�
 首页列表、归档、分类、标签、侧栏与卡片式页脚使用相同的磨砂材质。文章和独立页面的底色不透明度为 84%，方便阅读长文。开启高对比度卡片或系统的减少透明度设置后，两种卡片都使用实色背景。
 
 [归档](../src/pages/archives.astro)按年份倒序分组，整行日期和标题都可点击。右上角可筛选年份，按月链接和分页沿用 Halo 的路由。列表只渲染当前页。归档有多页或已筛选时，通过 `postFinder.archives(1, 0)` 读取完整归档索引，计算全年篇数并列出所有年份。
+
+双栏首页启用「文章归档」后，侧栏从完整归档中选出最近 12 个有文章的月份，按月统计公开文章。Halo 会先按文章分页再分组，直接取前 12 篇会漏算跨页月份。
 
 [站内转场](../src/scripts/transitions.ts) 由布局脚本直接创建一个 Swup 4 实例。Astro 编译模板，Halo 返回最终页面。保留这个入口便于在替换 `main#swup` 前后卸载和挂载 React 控件。无需再在 `astro.config.mjs` 注册 `@swup/astro`。导航、背景和页脚常驻。登录、用户中心、管理后台、下载和外链保留原生跳转。需要整页重载的链接可添加 `data-no-swup`。
 
@@ -334,7 +336,7 @@ pnpm build     # 仅构建生产模板
 pnpm run package   # 重新构建、校验并打包
 ```
 
-`pnpm build` 只写入 `dist/templates/`。`pnpm run package` 根据 `theme.yaml` 的 `metadata.name` 和 `spec.version` 生成 `dist/theme-liquid-glass-1.0.0.zip`。按照 [Halo 主题目录规范](https://docs.halo.run/developer-guide/theme/structure)，预览图 `screenshot.png` 与 `theme.yaml` 同在 ZIP 根目录。安装包还包含 `LICENSE`、`settings.yaml`、`i18n/*.properties` 和生产版 `templates/`。
+`pnpm build` 只写入 `dist/templates/`。`pnpm run package` 根据 `theme.yaml` 的 `metadata.name` 和 `spec.version` 生成 `dist/theme-liquid-glass-1.0.0.zip`。按照 [Halo 主题目录规范](https://docs.halo.run/developer-guide/theme/structure)，预览图 `screenshot.png` 与 `theme.yaml` 同在 ZIP 根目录。安装包还包含 `README.md`、`LICENSE`、`settings.yaml`、`i18n/*.properties` 和生产版 `templates/`。包内 README 的预览图和开发文档链接使用 `spec.repo` 对应的仓库，发布时指向对应标签，本地打包时指向 `main`。
 
 打包时会检查预览图、`templates/index.html` 和 `templates/layout.html` 是否存在，以及 `i18n/default.properties` 是否存在且非空。检查失败会中止打包。可以保持 `pnpm dev` 运行。请将成功打包后生成的 ZIP 上传到 Halo 控制台，避免直接压缩工作区。
 

@@ -212,10 +212,35 @@ test(
         (m) => [m[1], m[2]],
       );
     };
+    const asset = (name) =>
+      `/themes/${metadata.name}/assets/${name}?v=${spec.version}`;
+    assert.ok(home.includes(`href="${asset("prism.svg")}"`), "favicon");
+    assert.ok(home.includes(`src="${asset("prism.svg")}"`), "default logo");
     assert.deepEqual(wallpapers(home), [
-      ["day", "/themes/theme-liquid-glass/assets/iris.webp"],
-      ["night", "/themes/theme-liquid-glass/assets/iris-dark.webp"],
+      ["day", asset("iris.webp")],
+      ["night", asset("iris-dark.webp")],
     ]);
+    await t.test(
+      "Preserve a custom menu and include categories in the empty menu fallback",
+      async () => {
+        const primary = (html) =>
+          html.match(/<nav class="primary[^>]*>[\s\S]*?<\/nav>/)?.[0];
+        assert.match(primary(home), /href="\/categories\/default"/);
+        assert.doesNotMatch(primary(home), /href="\/categories"/);
+        // Halo 2.26+ associates items with their parent via spec.menuName.
+        const menuItems = "/api/v1alpha1/menuitems";
+        for (const item of JSON.parse(api(menuItems)).items) {
+          api(menuItems + "/" + item.metadata.name, "-X", "DELETE");
+        }
+        await eventually(() => {
+          assert.match(primary(page("/")), /href="\/categories">分类<\/a>/);
+          assert.match(
+            primary(page("/?language=en")),
+            /href="\/categories">Categories<\/a>/,
+          );
+        });
+      },
+    );
     const assertVeil = (html, blur, opacity) => {
       const style = html.match(
         /<div class="wallpaper"[^>]*style="([^"]+)"/,
@@ -422,7 +447,8 @@ test(
     const about = page("/about");
     assert.match(about, /data-resource-kind="SinglePage"/);
     assert.match(about, /class="halo-content"/);
-    assert.match(about, /class="halo-content"/);
+    assert.match(about, /class="story-comments"/);
+    assert.doesNotMatch(page("/privacy-policy"), /class="story-comments"/);
     assert.doesNotMatch(about, /data-reader-tools/);
     assert.match(page("/tags/halo?language=en-US"), /<span>1 post<\/span>/);
     const category = page("/categories/default");
@@ -470,7 +496,12 @@ test(
       apiVersion: "content.halo.run/v1alpha1",
       kind: "Tag",
       metadata: { name: "unused-tag" },
-      spec: { displayName: "Unused", slug: "unused-tag", color: "#437ab8" },
+      spec: {
+        displayName: "Unused",
+        slug: "unused-tag",
+        color: "#437ab8",
+        description: "Tag description",
+      },
     });
     const cloud = page("/tags?language=en");
     assert.match(cloud, /<h1>Tags<\/h1><span class="archive-total">1<\/span>/);
@@ -714,6 +745,17 @@ test(
 
         setSeo(true, false);
         await eventually(() => {
+          const html = page("/tags/unused-tag");
+          assert.match(
+            html,
+            /property="og:description" content="Tag description"/,
+          );
+          assert.match(
+            html,
+            /name="twitter:description" content="Tag description"/,
+          );
+        });
+        await eventually(() => {
           const html = page("/archives/newest");
           assert.match(html, /property="og:type" content="article"/);
           assert.match(
@@ -844,6 +886,60 @@ test(
           verifyLayout();
           assert.match(page("/archives/newest"), /class="halo-content"/);
           assert.deepEqual(posts(), originalIds);
+        });
+      },
+    );
+
+    await t.test(
+      "Sidebar counts complete months across year and post page boundaries",
+      async () => {
+        const previous = JSON.parse(api(themeConfig));
+        // The fixture already has posts this month and in June 2001.
+        for (let i = 1; i <= 12; i++) {
+          const month = String(i).padStart(2, "0");
+          publish("archive-" + month, `2000-${month}-15T12:00:00Z`);
+        }
+        publish("archive-extra", "2000-03-03T12:00:00Z");
+        json(themeConfig, "PUT", {
+          layout: { home: "double" },
+          sidebar: { modules: ["archives"] },
+        });
+        await eventually(() => {
+          const sidebar = page("/").match(/<aside\b[\s\S]*?<\/aside>/)?.[0];
+          assert.ok(sidebar);
+          assert.equal(sidebar.match(/class="side-row"/g)?.length, 12);
+          assert.match(sidebar, /href="\/archives\/2001\/06"/);
+          assert.match(
+            sidebar,
+            /href="\/archives\/2000\/03">\s*<span>2000 · 03<\/span>\s*<span>2<\/span>/,
+          );
+          assert.doesNotMatch(sidebar, /href="\/archives\/2000\/0[12]"/);
+        });
+        json(themeConfig, "PUT", previous);
+      },
+    );
+
+    await t.test(
+      "Built-in navigation works when the site has no menus at all",
+      async () => {
+        // Halo 2.28.1 throws when getPrimary() has no menu to resolve.
+        const settings = JSON.parse(api(themeConfig));
+        json(themeConfig, "PUT", {
+          ...settings,
+          appearance: { ...settings.appearance, builtinNav: true },
+        });
+        const menus = "/api/v1alpha1/menus";
+        for (const menu of JSON.parse(api(menus)).items) {
+          api(menus + "/" + menu.metadata.name, "-X", "DELETE");
+        }
+        await eventually(() => {
+          assert.equal(JSON.parse(api(menus)).total, 0);
+          const nav = page("/about").match(
+            /<nav class="primary[^>]*>[\s\S]*?<\/nav>/,
+          )?.[0];
+          for (const href of ["/", "/archives", "/tags", "/categories"]) {
+            assert.ok(nav?.includes(`href="${href}"`), href);
+          }
         });
       },
     );

@@ -5,7 +5,7 @@ import Icon from "./Icon.astro";
 
 <header
   class="mast"
-  th:with="menu=${menuFinder.getPrimary()},momentsOn=${pluginFinder.available('PluginMoments')},photosOn=${pluginFinder.available('PluginPhotos','>=2.0.0')},linksOn=${pluginFinder.available('PluginLinks')}"
+  th:with="menu=${appearance?.builtinNav == true ? null : menuFinder.getPrimary()},momentsOn=${pluginFinder.available('PluginMoments')},photosOn=${pluginFinder.available('PluginPhotos','>=2.0.0')},linksOn=${pluginFinder.available('PluginLinks')}"
 >
   <div class="mast-inner">
     <a class="brand frost" href="/">
@@ -13,7 +13,7 @@ import Icon from "./Icon.astro";
         width="32"
         height="32"
         alt=""
-        th:src="${site.logo ?: '/themes/theme-liquid-glass/assets/prism.svg'}"
+        th:src="${site.logo ?: #theme.assets('/prism.svg')}"
         th:attr="data-night=${site.darkLogo}"
       />
       <strong th:text="${site.title}"></strong>
@@ -38,6 +38,10 @@ import Icon from "./Icon.astro";
               th:text="#{archives.title}"
             ></a>
             <a th:href="${site.routes.tagsUri}" th:text="#{tags.title}"></a>
+            <a
+              th:href="${site.routes.categoriesUri}"
+              th:text="#{categories.title}"
+            ></a>
             <a
               th:if="${momentsOn}"
               href="/moments"

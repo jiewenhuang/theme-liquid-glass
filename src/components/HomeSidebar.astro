@@ -102,15 +102,23 @@ import Icon from "./Icon.astro";
         <Icon name="calendar" />
         <a th:href="${site.routes.archivesUri}" th:text="#{archives.title}"></a>
       </h2>
-      <HaloBlock th:each="year : ${postFinder.archives(1,12).items}">
-        <a
-          class="side-row"
-          th:each="month : ${year.months}"
-          th:href="|${site.routes.archivesUri}/${year.year}/${month.month}|"
+      <!-- Halo paginates posts before grouping. Limit complete months across years. -->
+      <HaloBlock th:with="years=${postFinder.archives(1,0).items},limit=12">
+        <HaloBlock
+          th:each="year, row : ${years}"
+          th:if="${row.index lt limit}"
+          th:with="offset=${row.first ? 0 : #aggregates.sum(years.subList(0, row.index).![months.size()])}"
         >
-          <span th:text="|${year.year} · ${month.month}|"></span>
-          <span th:text="${#lists.size(month.posts)}"></span>
-        </a>
+          <a
+            class="side-row"
+            th:each="month, item : ${year.months}"
+            th:if="${offset + item.index lt limit}"
+            th:href="|${site.routes.archivesUri}/${year.year}/${month.month}|"
+          >
+            <span th:text="|${year.year} · ${month.month}|"></span>
+            <span th:text="${#lists.size(month.posts)}"></span>
+          </a>
+        </HaloBlock>
       </HaloBlock>
     </section>
     <HaloBlock th:if="${widget == 'comments'}">
