@@ -1,0 +1,14 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout fragment="html(head, content)">
+  <Fragment slot="head">
+    <title th:if="${head == null}" th:text="${site.title}"></title>
+    <HaloBlock th:if="${head != null}">
+      <HaloBlock th:replace="${head}" />
+    </HaloBlock>
+  </Fragment>
+  <HaloBlock th:replace="${content}" />
+</Layout>

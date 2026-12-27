@@ -25,6 +25,13 @@ function assertPostTemplate(html) {
   );
 }
 
+function assertPageLayout(html) {
+  assert.match(html, /<html\b[^>]*th:fragment="html\(head, content\)"/);
+  assert.match(html, /<head>[\s\S]*th:replace="\$\{head\}"[\s\S]*<\/head>/);
+  assert.match(html, /<main\b[\s\S]*th:replace="\$\{content\}"[\s\S]*<\/main>/);
+  assert.match(html, /<halo:footer\s*\/>/);
+}
+
 // Keep builds, file watcher events and intentional failures out of the
 // developer's live Halo mount. Use only the already-installed dependency set.
 test("Astro 7 dev recovery, incremental updates and production isolation", async (t) => {
@@ -75,6 +82,7 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
     "pnpm-workspace.yaml",
     "tsconfig.json",
     "LICENSE",
+    "screenshot.png",
     "theme.yaml",
     "settings.yaml",
     "astro.config.mjs",
@@ -106,6 +114,7 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
   );
   assert.equal(read(copy), original);
   assertPostTemplate(read(post));
+  assertPageLayout(read("templates/layout.html"));
   const client = read(index).match(/https?:\/\/[^" ]+\/@vite\/client/)?.[0];
   assert.ok(client);
   assert.ok(Number(new URL(client).port) >= 45456);
@@ -190,6 +199,11 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
   const before = readFileSync(archive);
   const contents = unzipSync(before);
   assert.ok(contents["theme.yaml"] && contents[index] && contents[copy]);
+  assertPageLayout(Buffer.from(contents["templates/layout.html"]).toString());
+  assert.deepEqual(
+    Buffer.from(contents["screenshot.png"]),
+    readFileSync(resolve("screenshot.png")),
+  );
   assert.equal(
     Buffer.from(contents["theme.yaml"]).toString(),
     read("theme.yaml"),
@@ -224,7 +238,7 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
   for (const [file, bytes] of Object.entries(contents)) {
     assert.match(
       file,
-      /^(?:LICENSE$|(?:theme|settings)\.yaml$|templates\/|i18n\/[\w-]+\.properties$)/,
+      /^(?:LICENSE$|screenshot\.png$|(?:theme|settings)\.yaml$|templates\/|i18n\/[\w-]+\.properties$)/,
     );
     assert.doesNotMatch(file, /\.astro-halo-/);
     if (file.endsWith(".html")) {

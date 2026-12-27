@@ -65,6 +65,8 @@ Liquid Glass 是一款面向 [Halo](https://www.halo.run/) 的个人博客主题
 
 Astro 负责把页面和组件编译成 HTML 文件。构建时保留 `th:text`、`th:if` 和 `th:replace` 等属性，Halo 在请求到达时读取文章、菜单和设置并渲染页面。浏览器端按需挂载 React 控件。维护主题时，应当从 Halo 地址验证最终效果。
 
+遵循 [Halo 页面布局契约](https://docs.halo.run/developer-guide/theme/page-layout) 的插件可以通过 `layout :: html(head, content)` 复用主题的导航、壁纸和页脚。插件传入 `head` 时，主题保留其中的标题和样式。若 `head` 为 `null`，标题回退到站点名称。
+
 ## 技术栈
 
 | 类别    | 说明                                                                                                                                              |
@@ -101,6 +103,7 @@ src/pages/index.astro        →   templates/index.html  →   Thymeleaf 注入�
 ├── src/
 │   ├── pages/           # Astro 页面（编译为 templates/ 下的 HTML）
 │   │   ├── index.astro
+│   │   ├── layout.astro # 编译为 templates/layout.html，供插件页面使用
 │   │   ├── post.astro
 │   │   ├── category.astro
 │   │   └── ...
@@ -119,6 +122,7 @@ src/pages/index.astro        →   templates/index.html  →   Thymeleaf 注入�
 │   ├── templates/       # Astro 生产构建
 │   └── *.zip            # pnpm run package 生成的安装包
 ├── LICENSE              # 随安装包分发的 GPL-3.0 全文
+├── screenshot.png       # Halo 控制台展示的主题预览图
 ├── theme.yaml           # 主题元数据（必填）
 ├── settings.yaml        # 控制台主题设置表单
 ├── pnpm-workspace.yaml
@@ -330,7 +334,9 @@ pnpm build     # 仅构建生产模板
 pnpm run package   # 重新构建、校验并打包
 ```
 
-`pnpm build` 只写入 `dist/templates/`。`pnpm run package` 根据 `theme.yaml` 的 `metadata.name` 和 `spec.version` 生成 `dist/theme-liquid-glass-1.0.0.zip`。ZIP 根目录包含 `LICENSE`、`theme.yaml`、`i18n/*.properties`、`settings.yaml` 以及生产版 `templates/`。缺少或清空 `i18n/default.properties` 会中止打包。可以保持 `pnpm dev` 运行。请将成功打包后生成的 ZIP 上传到 Halo 控制台，避免直接压缩工作区。
+`pnpm build` 只写入 `dist/templates/`。`pnpm run package` 根据 `theme.yaml` 的 `metadata.name` 和 `spec.version` 生成 `dist/theme-liquid-glass-1.0.0.zip`。按照 [Halo 主题目录规范](https://docs.halo.run/developer-guide/theme/structure)，预览图 `screenshot.png` 与 `theme.yaml` 同在 ZIP 根目录。安装包还包含 `LICENSE`、`settings.yaml`、`i18n/*.properties` 和生产版 `templates/`。
+
+打包时会检查预览图、`templates/index.html` 和 `templates/layout.html` 是否存在，以及 `i18n/default.properties` 是否存在且非空。检查失败会中止打包。可以保持 `pnpm dev` 运行。请将成功打包后生成的 ZIP 上传到 Halo 控制台，避免直接压缩工作区。
 
 开发与生产都检查 `th:replace` 和 `th:insert` 中静态可确定的本地文件引用。例如引用 `~{fragments/post-list}` 时，必须有对应的 `fragments/post-list.html`。动态文件名、当前模板内的选择器和插件协议交给 Halo 解析。构建和打包还会拦截开发状态文件、Vite 客户端及开发标记。
 
