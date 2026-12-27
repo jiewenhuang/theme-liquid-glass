@@ -1,0 +1,47 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Icon from "./Icon.astro";
+interface Props {
+  sidebar?: boolean;
+}
+const { sidebar } = Astro.props;
+---
+
+<img
+  class="portrait"
+  width="76"
+  height="76"
+  th:if="${!#strings.isEmpty(profile?.avatar)}"
+  th:src="${profile.avatar}"
+  alt=""
+/>
+{sidebar ? (
+  <h2 th:text="${profile?.name ?: site.title}"></h2>
+) : (
+  <h1 th:text="${site.title}"></h1>
+)}
+<p
+  class="bio"
+  th:unless="${#strings.isEmpty(profile?.bio ?: site.subtitle)}"
+  th:text="${profile?.bio ?: site.subtitle}"
+></p>
+{!sidebar && (
+  <p
+    class="tagline"
+    th:unless="${#strings.isEmpty(site.subtitle) or site.subtitle == profile?.bio}"
+    th:text="${site.subtitle}"
+  ></p>
+)}
+<div class="socials">
+  <HaloBlock th:each="link : ${profile?.links}">
+    <a
+      th:if="${!#strings.isEmpty(link.label) and ( #strings.startsWith(link.url, 'https://') or #strings.startsWith(link.url, 'http://') )}"
+      th:href="${link.url}"
+      target="_blank"
+      rel="noopener noreferrer me"
+    >
+      <span th:text="${link.label}"></span>
+      <Icon name="arrow-right-up" />
+    </a>
+  </HaloBlock>
+</div>

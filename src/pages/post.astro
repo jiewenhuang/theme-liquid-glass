@@ -1,31 +1,135 @@
 ---
+import PageHead from "../components/PageHead.astro";
 import { HaloBlock, HaloComment } from "@halo-sigs/astro-halo/components";
-import PostNavigation from "../components/PostNavigation.astro";
+import Icon from "../components/Icon.astro";
 import Layout from "../layouts/Layout.astro";
-import "../styles/content.css";
 ---
 
-<Layout>
-  <Fragment slot="head">
-    <title th:text="|${post.spec.title} - ${site.title}|"></title>
-  </Fragment>
+<Layout contentClass="reading">
+  <PageHead
+    slot="head"
+    title="${post.spec.title}"
+    type="article"
+    path="${post.status.permalink}"
+    description="${post.status.excerpt}"
+    image="${post.spec.cover}"
+  />
 
-  <div class="page-heading">
+  <header class="story-header">
+    <nav class="story-path" th:attr="aria-label=#{categories.title}">
+      <a href="/">
+        <Icon name="home-2" />
+        <span th:text="#{nav.home}"></span>
+      </a>
+      <Icon name="right" />
+      <a
+        th:if="${#lists.isEmpty(post.categories)}"
+        th:href="${site.routes.archivesUri}"
+        th:text="#{archives.title}"
+      ></a>
+      <a
+        th:each="category : ${post.categories}"
+        th:href="@{${category.status.permalink}}"
+        th:text="${category.spec.displayName}"
+      ></a>
+    </nav>
     <h1 th:text="${post.spec.title}"></h1>
-    <p class="page-meta">
-      <span th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"></span>
-    </p>
-  </div>
-
+    <p
+      class="story-deck"
+      th:if="${post.spec.excerpt?.autoGenerate == false and !#strings.isEmpty(post.status.excerpt)}"
+      th:text="${post.status.excerpt}"
+    ></p>
+    <div class="story-info">
+      <a
+        class="story-author"
+        th:if="${!#strings.isEmpty(post.owner?.displayName)}"
+        th:href="${post.owner.permalink ?: null}"
+      >
+        <span class="author-mark">
+          <span
+            aria-hidden="true"
+            th:text="${#strings.substring(post.owner.displayName,0,1)}"
+          ></span>
+          <img
+            th:if="${!#strings.isEmpty(post.owner.avatar)}"
+            alt=""
+            width="30"
+            height="30"
+            th:src="${post.owner.avatar}"
+          />
+        </span>
+        <span th:text="${post.owner.displayName}"></span>
+      </a>
+      <div class="story-stats">
+        <time
+          th:attr="datetime=${post.spec.publishTime}"
+          th:text="${#dates.format(post.spec.publishTime, 'yyyy.MM.dd')}"
+        ></time>
+        <span class="reading-time" hidden>
+          <Icon name="time" />
+          <span th:text="#{article.minutes}"></span>
+        </span>
+      </div>
+    </div>
+  </header>
+  <figure class="story-hero" th:if="${!#strings.isEmpty(post.spec.cover)}">
+    <img alt="" fetchpriority="high" th:src="${post.spec.cover}" />
+  </figure>
   <div class="halo-content" th:utext="${post.content.content}"></div>
-
-  <PostNavigation />
-
-  <HaloBlock th:if="${haloCommentEnabled}">
+  <div class="story-tags" th:unless="${#lists.isEmpty(post.tags)}">
+    <a
+      th:each="tag : ${post.tags}"
+      th:href="@{${tag.status.permalink}}"
+      th:text="|#${tag.spec.displayName}|"
+    ></a>
+  </div>
+  <HaloBlock th:with="near=${postFinder.cursor(post.metadata.name)}">
+    <nav
+      class="story-near"
+      th:if="${near != null and (near.hasPrevious() or near.hasNext())}"
+      th:attr="aria-label=#{article.related}"
+    >
+      <a
+        th:if="${near.hasPrevious()}"
+        rel="prev"
+        th:href="@{${near.previous.status.permalink}}"
+      >
+        <span>
+          <Icon name="arrow-left" />
+          <span th:text="#{article.prev}"></span>
+        </span>
+        <strong th:text="${near.previous.spec.title}"></strong>
+      </a>
+      <a
+        th:if="${near.hasNext()}"
+        rel="next"
+        th:href="@{${near.next.status.permalink}}"
+      >
+        <span>
+          <span th:text="#{article.next}"></span>
+          <Icon name="arrow-right" />
+        </span>
+        <strong th:text="${near.next.spec.title}"></strong>
+      </a>
+    </nav>
+  </HaloBlock>
+  <section
+    id="post-comments"
+    class="story-comments"
+    tabindex="-1"
+    th:if="${haloCommentEnabled and post.spec.allowComment != false}"
+    th:attr="aria-label=#{article.comments},data-count=${post.stats?.comment ?: 0}"
+  >
+    <h2 th:text="#{article.comments}"></h2>
     <HaloComment
       group="content.halo.run"
       kind="Post"
       th:attr="name=${post.metadata.name}"
     />
-  </HaloBlock>
+  </section>
+  <span
+    hidden
+    data-reader-tools
+    th:attr="data-tools=#{article.tools},data-label=#{article.outline},data-close=#{article.close},data-comments=#{article.comments},data-share=#{article.share},data-copy=#{article.copy},data-copied=#{article.copied},data-qr=#{article.qr},data-native=#{article.native},data-top=#{footer.top},data-permalink=${post.status.permalink}"
+  ></span>
 </Layout>

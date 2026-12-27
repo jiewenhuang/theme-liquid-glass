@@ -1,17 +1,71 @@
-@layer base, components;
-@import "@halo-dev/content-css/content.css";
-
+/* Halo owns editor markup, including nested lists, tasks, tables and footnotes.
+   Override its public tokens after Tailwind's components layer. */
 .halo-content {
-  --halo-content-font-size: 1.0625rem;
+  --halo-content-font-sans: var(--display);
+  --halo-content-line-height: 1.95;
+  --halo-content-heading-gap: 1.9em;
+  --halo-content-muted: var(--soft);
   --halo-content-link: var(--accent);
   --halo-content-link-hover: var(--ink);
   --halo-content-focus: var(--accent);
-  --halo-content-muted: var(--ink-2);
-  --halo-content-border: var(--rule);
-  --halo-content-surface: var(--bg-raised);
-  --halo-content-code-bg: var(--bg-raised);
-  --halo-content-code-text: var(--ink);
-  --halo-content-code-block-bg: #1a1410;
-  --halo-content-code-block-text: #f8f8f2;
-  --halo-content-image-radius: 10px;
+  --halo-content-border: var(--edge);
+  --halo-content-surface: color-mix(in srgb, var(--accent) 8%, transparent);
+  --halo-content-surface-subtle: color-mix(
+    in srgb,
+    var(--accent) 4%,
+    transparent
+  );
+  --halo-content-code-bg: var(--edge);
+  --halo-content-code-block-bg: #282333;
+  --halo-content-code-block-text: #f0f4f5;
+  --halo-content-selection-bg: color-mix(
+    in srgb,
+    var(--accent) 22%,
+    transparent
+  );
+  --halo-content-radius: 12px;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.halo-content :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 620;
+  line-height: 1.45;
+  margin-bottom: 0.6em;
+}
+.halo-content :where(h1, h2) {
+  font-size: 1.3em;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.halo-content h3 {
+  font-size: 1.1em;
+}
+.halo-content :where(h5, h6) {
+  font-size: 1em;
+}
+.halo-content blockquote {
+  margin-block: 1.7em;
+  border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  font:
+    1.06em/1.9 ui-serif,
+    "Songti SC",
+    serif;
+}
+.halo-content :where(figcaption, small) {
+  font-size: 0.815rem;
+  line-height: 1.7;
+}
+.halo-content pre {
+  white-space: pre;
+}
+.halo-content :is(td, th) {
+  word-break: keep-all;
+}
+@media (max-width: 40rem) {
+  .halo-content {
+    --halo-content-font-size: 0.97rem;
+  }
+  .halo-content :where(h1, h2) {
+    font-size: 1.22em;
+  }
 }

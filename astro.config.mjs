@@ -1,12 +1,13 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
-import vue from "@astrojs/vue";
+import react from "@astrojs/react";
 import haloIntegration from "@halo-sigs/astro-halo";
+import tailwindcss from "@tailwindcss/vite";
 import Icons from "unplugin-icons/vite";
 
 export default defineConfig({
-  base: "/themes/astro-starter",
+  base: "/themes/theme-liquid-glass",
   output: "static",
   build: {
     assets: "assets",
@@ -23,12 +24,14 @@ export default defineConfig({
         timeoutMs: 5_000,
       },
     }),
-    vue(),
+    react(),
   ],
   vite: {
     plugins: [
+      tailwindcss(),
       Icons({
-        compiler: "vue3",
+        compiler: "jsx",
+        jsx: "react",
       }),
     ],
   },

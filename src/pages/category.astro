@@ -1,21 +1,29 @@
 ---
-import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import PageHead from "../components/PageHead.astro";
+import ListResults from "../components/ListResults.astro";
+import TaxonomyFilter from "@/components/TaxonomyFilter.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout>
-  <Fragment slot="head">
-    <title th:text="|${category.spec.displayName} - ${site.title}|"></title>
-  </Fragment>
+  <PageHead
+    slot="head"
+    title="${category.spec.displayName}"
+    path="${category.status.permalink + pageSuffix}"
+    pager="posts"
+    description="${category.spec.description}"
+    image="${category.spec.cover}"
+  />
 
-  <div class="page-heading">
-    <h1 th:text="${category.spec.displayName}"></h1>
-    <p class="page-meta">
-      <span th:text="${posts.total == 1} ? #{posts.one} : #{posts.count(${posts.total})}"></span>
-    </p>
+  <div class="category-header">
+    <div id="list-heading">
+      <h1 th:text="${category.spec.displayName}"></h1>
+      <p>
+        <span th:text="${posts.total == 1} ? #{posts.one} : #{posts.count(${posts.total})}"></span>
+      </p>
+    </div>
+    <TaxonomyFilter />
   </div>
 
-  <HaloBlock th:replace="~{fragments/post-list}" />
-
-  <HaloBlock th:replace="~{fragments/pagination :: pagination(${posts})}" />
+  <ListResults kind="category" />
 </Layout>

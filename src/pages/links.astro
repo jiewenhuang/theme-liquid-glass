@@ -1,0 +1,60 @@
+---
+import PageHead from "../components/PageHead.astro";
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import ListResults from "../components/ListResults.astro";
+import CollectionHeader from "../components/CollectionHeader.astro";
+import CollectionComments from "../components/CollectionComments.astro";
+import LinkApplication from "../components/LinkApplication.astro";
+---
+
+<Layout contentClass="directory">
+  <PageHead
+    slot="head"
+    title="${linksTitle}"
+    path="${#strings.isEmpty(group)} ? '/links' : @{/links(group=${group})}"
+  />
+  <CollectionHeader kind="links" />
+  <ListResults kind="links">
+    <p
+      class="empty"
+      th:if="${#lists.isEmpty(links)}"
+      th:text="#{links.empty}"
+    ></p>
+    <HaloBlock
+      th:each="bucket : ${groups}"
+      th:if="${!#lists.isEmpty(bucket.links) and (#strings.isEmpty(group) or group == bucket.metadata.name)}"
+    >
+      <section class="link-set">
+        <h2 th:text="${#strings.isEmpty(bucket.spec?.displayName)} ? #{links.other} : ${bucket.spec.displayName}"></h2>
+        <ul>
+          <li th:each="link : ${bucket.links}" th:with="spec=${link.spec}">
+            <a
+              th:href="${spec.url}"
+              target="_blank"
+              rel="external noopener noreferrer"
+            >
+              <span class="link-logo" aria-hidden="true">
+                <span th:text="${#strings.isEmpty(spec.displayName) ? '' : #strings.substring(spec.displayName, 0, 1)}"></span>
+                <img
+                  th:if="${!#strings.isEmpty(spec.logo)}"
+                  th:src="${spec.logo}"
+                  loading="lazy"
+                  alt=""
+                />
+              </span>
+              <span class="link-copy">
+                <strong th:text="${spec.displayName}"></strong>
+                <span th:text="${#strings.isEmpty(spec.description) ? spec.url : spec.description}"></span>
+              </span>
+              <Icon name="arrow-right-up" />
+            </a>
+          </li>
+        </ul>
+      </section>
+    </HaloBlock>
+  </ListResults>
+  <LinkApplication />
+  <CollectionComments kind="Plugin" />
+</Layout>

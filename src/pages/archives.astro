@@ -1,47 +1,98 @@
 ---
+import PageHead from "../components/PageHead.astro";
 import { HaloBlock } from "@halo-sigs/astro-halo/components";
 import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import ListResults from "../components/ListResults.astro";
 ---
 
-<Layout pageTitleKey="archives.title">
-  <section class="archive-list" th:attr="aria-label=#{archives.title}">
-    <HaloBlock th:each="archive : ${archives.items}">
-      <HaloBlock th:each="month : ${archive.months}">
-        <div class="archive-group">
-          <h2
-            class="archive-group__year"
-            th:text="|${archive.year} · ${month.month}|"
-          ></h2>
-          <ul class="archive-group__items">
-            <li th:each="post : ${month.posts}" class="archive-entry">
-              <span
-                class="archive-entry__date"
-                th:text="${#dates.format(post.spec.publishTime, 'MM/dd')}"
-              ></span>
-              <div>
-                <h3 class="archive-entry__title">
-                  <a
-                    th:href="@{${post.status.permalink}}"
-                    th:text="${post.spec.title}"
-                  ></a>
-                </h3>
-                <p
-                  class="archive-entry__summary"
-                  th:text="${post.status.excerpt}"
-                ></p>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </HaloBlock>
+<Layout contentClass="archive-index">
+  <Fragment slot="head">
+    <HaloBlock th:with="archivePath=${#strings.substringBefore(archives.prevUrl + '/page/', '/page/')}">
+      <PageHead
+        title="${archivePath == site.routes.archivesUri} ? #{archives.title} : |#{archives.title} · ${#strings.substringAfter(archivePath,site.routes.archivesUri + '/')}|"
+        pager="archives"
+        path="${archivePath + pageSuffix}"
+      />
     </HaloBlock>
+  </Fragment>
 
-    <div
-      th:if="${archives.total == 0}"
-      class="archive-empty"
-      th:text="#{posts.empty}"
-    ></div>
-  </section>
+  <!-- Halo groups posts after pagination. Use the unpaged index for the
+       year menu and annual totals only, never for the visible list. -->
+  <HaloBlock th:with="base=${site.routes.archivesUri},path=${#strings.substringBefore(archives.prevUrl + '/page/', '/page/')},years=${path == base and archives.totalPages le 1 ? archives.items : postFinder.archives(1,0).items}">
+    <div class="archive-header">
+      <div id="list-heading">
+        <h1 th:text="#{archives.title}"></h1>
+        <span
+          class="archive-total"
+          th:text="${archives.total == 1} ? #{posts.one} : #{posts.count(${archives.total})}"
+        ></span>
+      </div>
+      <nav class="filters year-filter" th:attr="aria-label=#{archives.year}">
+        <details>
+          <summary>
+            <Icon name="calendar" />
+            <span th:if="${path == base}" th:text="#{archives.all}"></span>
+            <span
+              th:unless="${path == base}"
+              th:text="${#strings.substringAfter(path, base + '/')}"
+            ></span>
+            <Icon name="down" />
+          </summary>
+          <div class="filter-list">
+            <a
+              th:href="${base}"
+              th:attr="aria-current=${path == base ? 'page' : null}"
+              th:text="#{archives.all}"
+            ></a>
+            <a
+              th:each="bucket : ${years}"
+              th:with="url=|${base}/${bucket.year}|"
+              th:href="${url}"
+              th:attr="aria-current=${path == url ? 'page' : null}"
+            >
+              <span th:text="${bucket.year}"></span>
+              <span th:text="${#aggregates.sum(bucket.months.![posts.size()])}"></span>
+            </a>
+          </div>
+        </details>
+      </nav>
+    </div>
 
-  <HaloBlock th:replace="~{fragments/pagination :: pagination(${archives})}" />
+    <ListResults kind="archive">
+      <section class="archive-year" th:each="group : ${archives.items}">
+        <header>
+          <h2 th:text="${group.year}"></h2>
+          <HaloBlock
+            th:each="bucket : ${years}"
+            th:if="${bucket.year == group.year}"
+          >
+            <span
+              th:with="total=${#aggregates.sum(bucket.months.![posts.size()])},annual=|${base}/${group.year}|"
+              th:text="${path == base or path == annual} ? #{archives.count(${total})} : #{archives.annual(${total})}"
+            ></span>
+          </HaloBlock>
+        </header>
+        <ul role="list">
+          <HaloBlock th:each="month : ${group.months}">
+            <li th:each="post : ${month.posts}">
+              <a th:href="@{${post.status.permalink}}">
+                <time
+                  th:attr="datetime=${post.spec.publishTime}"
+                  th:text="${#dates.format(post.spec.publishTime, 'MM.dd')}"
+                ></time>
+                <span th:text="${post.spec.title}"></span>
+                <Icon name="arrow-right" />
+              </a>
+            </li>
+          </HaloBlock>
+        </ul>
+      </section>
+      <p
+        class="empty"
+        th:if="${archives.total == 0}"
+        th:text="#{posts.empty}"
+      ></p>
+    </ListResults>
+  </HaloBlock>
 </Layout>

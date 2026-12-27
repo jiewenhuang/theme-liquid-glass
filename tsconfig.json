@@ -1,10 +1,14 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "templates"],
+  "exclude": ["dist", "templates", "workplace"],
   "compilerOptions": {
     "strictNullChecks": true,
-    "jsx": "preserve",
-    "types": ["unplugin-icons/types/vue"]
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "types": ["unplugin-icons/types/react"]
   }
 }

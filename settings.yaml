@@ -1,0 +1,255 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-liquid-glass-setting
+spec:
+  forms:
+    - group: layout
+      label: 首页布局
+      formSchema:
+        - $formkit: radio
+          name: home
+          label: 桌面端首页布局
+          help: 双栏在文章右侧显示侧栏。手机和窄屏固定单栏。
+          value: single
+          options:
+            - { label: 单栏, value: single }
+            - { label: 双栏, value: double }
+        - $formkit: radio
+          name: intro
+          label: 首页介绍模式
+          value: minimal
+          options:
+            - { label: 极简型, value: minimal }
+            - { label: 沉浸型, value: immersive }
+            - { label: 内容型（无介绍）, value: content }
+        - $formkit: radio
+          name: list
+          id: list
+          label: 文章列表样式
+          value: horizontal
+          options:
+            - { label: 横向图文, value: horizontal }
+            - { label: 纵向大图, value: vertical }
+            - { label: 紧凑列表, value: compact }
+          help: 首页首篇置顶文章用书签图标标识，紧凑列表中保留其导读。
+        - $formkit: radio
+          if: "$get(list).value === 'horizontal'"
+          name: cover
+          label: 横向封面位置
+          value: right
+          options:
+            - { label: 右侧, value: right }
+            - { label: 左侧, value: left }
+    - group: profile
+      label: 博主信息
+      formSchema:
+        - $formkit: text
+          name: name
+          label: 博主昵称
+          help: 侧栏显示的昵称，未填时使用站名。
+        - $formkit: attachment
+          name: avatar
+          label: 头像
+        - $formkit: textarea
+          name: bio
+          label: 一句话介绍
+          help: 未填时使用站点副标题。双栏已展示博主信息时，顶部只保留站名和站点副标题。
+        - $formkit: array
+          name: links
+          label: 社交链接
+          value: []
+          itemLabels:
+            - type: text
+              label: $value.label
+          children:
+            - $formkit: text
+              name: label
+              label: 名称
+              validation: required
+            - $formkit: text
+              name: url
+              label: 网址（https 或 http）
+              validation: required|url
+            - $formkit: select
+              name: icon
+              label: 页脚图标
+              value: link
+              options:
+                - { label: 通用链接, value: link }
+                - { label: GitHub, value: github }
+                - { label: 哔哩哔哩, value: bilibili }
+                - { label: 微博, value: weibo }
+                - { label: 微信, value: wechat }
+                - { label: X, value: social-x }
+                - { label: Threads, value: threads }
+                - { label: YouTube, value: youtube }
+                - { label: Instagram, value: instagram }
+                - { label: Telegram, value: telegram }
+                - { label: Bluesky, value: bluesky-social }
+                - { label: Mastodon, value: mastodon }
+                - { label: LinkedIn, value: linkedin }
+                - { label: RSS, value: rss }
+    - group: appearance
+      label: 外观
+      formSchema:
+        - $formkit: attachment
+          name: wallpaper
+          label: 浅色壁纸
+          help: 只选一张时两种模式共用。两张都留空时使用内置的明暗壁纸。
+        - $formkit: attachment
+          name: wallpaperDark
+          label: 深色壁纸
+          help: 选择第二张图片，切换到深色模式时自动换图。
+        - $formkit: radio
+          id: accentMode
+          name: accentMode
+          label: 主题色
+          value: auto
+          options:
+            - { label: 跟随壁纸, value: auto }
+            - { label: 统一自定义, value: custom }
+            - { label: 明暗分别自定义, value: separate }
+          help: 跟随壁纸时按当前图片取色。内置壁纸保留原配色，跨域或无法取色时使用中性色。
+        - $formkit: color
+          if: "$get(accentMode).value === 'custom' || $get(accentMode).value === 'separate'"
+          name: accent
+          label: 主题基色
+          format: hex
+          value: "#7755AA"
+          help: 分别自定义时，此颜色用于浅色模式。链接和选中状态会自动调整亮度和饱和度。
+        - $formkit: color
+          if: "$get(accentMode).value === 'separate'"
+          name: accentDark
+          label: 深色主题基色
+          format: hex
+          value: "#8877CC"
+        - $formkit: number
+          name: wallpaperBlur
+          label: 壁纸模糊（px）
+          value: 6
+          min: 0
+          max: 24
+          step: 1
+          validation: required|number|between:0,24
+          help: 取值 0～24，设为 0 保留原图清晰度。卡片磨砂强度保持不变。
+        - $formkit: number
+          name: veilOpacity
+          label: 壁纸遮罩（%）
+          value: 15
+          min: 0
+          max: 100
+          step: 1
+          validation: required|number|between:0,100
+          help: 取值 0～100。数值越大，浅色模式下壁纸越亮，深色模式下越暗。设为 0 只保留模糊。
+        - $formkit: checkbox
+          name: opaque
+          label: 提高卡片对比度
+          value: false
+        - $formkit: checkbox
+          name: lens
+          label: 启用液态玻璃与换色动效
+          value: true
+          help: 控制导航、操作按钮组、分类选择器、分页和明暗切换。启用减少动态效果、减少透明度或提高卡片对比度时使用静态样式。
+    - group: footer
+      label: 页脚
+      formSchema:
+        - $formkit: radio
+          id: footerStyle
+          name: style
+          label: 页脚样式
+          value: card
+          options:
+            - { label: 玻璃卡片, value: card }
+            - { label: 简洁版权, value: simple }
+        - $formkit: text
+          if: "$get(footerStyle).value === 'card'"
+          name: note
+          label: 版权补充文字
+          value: Powered by Halo
+          help: 显示在年份和站名后，留空隐藏。仅支持纯文本。
+        - $formkit: checkbox
+          if: "$get(footerStyle).value === 'card'"
+          name: socials
+          label: 显示社交图标
+          value: true
+          help: 在「博主信息 → 社交链接」中配置名称、网址和图标。
+        - $formkit: checkbox
+          if: "$get(footerStyle).value === 'card'"
+          name: rss
+          label: 显示 RSS 订阅
+          value: true
+          help: 启用 Halo 的 RSS 订阅插件后显示。
+        - $formkit: checkbox
+          if: "$get(footerStyle).value === 'card'"
+          name: backToTop
+          label: 显示回到顶部
+          value: true
+        - $formkit: text
+          name: icpNumber
+          label: ICP 备案号
+          placeholder: 粤ICP备XXXXXXXX号-1
+          help: 填写完整备案号，留空隐藏。玻璃卡片和简洁版权均支持。
+        - $formkit: text
+          name: icpUrl
+          label: ICP 备案链接
+          placeholder: https://beian.miit.gov.cn/
+          help: 留空使用工信部备案系统地址。
+          validation: url
+        - $formkit: text
+          name: policeNumber
+          label: 公安联网备案号
+          placeholder: 粤公网安备 XXXXXXXXXXXXXX 号
+          help: 填写完整备案号，留空隐藏。
+        - $formkit: text
+          name: policeUrl
+          label: 公安联网备案链接
+          help: 可粘贴备案平台提供的完整查询网址。留空时根据备案号中的数字生成链接。
+          validation: url
+        - $formkit: attachment
+          name: policeIcon
+          label: 公安备案图标
+          help: 可上传备案平台提供的图标，显示在公安联网备案号前。
+    - group: sidebar
+      label: 侧栏
+      formSchema:
+        - $formkit: select
+          name: modules
+          label: 显示模块与顺序
+          multiple: true
+          sortable: true
+          clearable: true
+          help: 选择模块后拖动排序。仅桌面双栏显示，全部移除后文章自动占满。热门文章按访问量显示前 5 篇。
+          value: [profile, stats, popular, categories, tags]
+          options:
+            - { label: 博主信息, value: profile }
+            - { label: 站点统计, value: stats }
+            - { label: 热门文章, value: popular }
+            - { label: 分类, value: categories }
+            - { label: 标签, value: tags }
+            - { label: 最新文章, value: latest }
+            - { label: 文章归档, value: archives }
+            - { label: 最新评论, value: comments }
+            - { label: 公告, value: announcement }
+            - { label: 自定义 HTML, value: custom }
+        - $formkit: textarea
+          name: announcement
+          label: 公告内容
+          help: 仅显示纯文本，留空隐藏。
+        - $formkit: textarea
+          name: html
+          label: 自定义 HTML
+          help: 在独立的沙盒中显示静态内容，禁用脚本，留空隐藏。
+    - group: seo
+      label: SEO 与分享
+      formSchema:
+        - $formkit: checkbox
+          name: metadata
+          label: 规范地址与社交分享
+          value: false
+          help: 输出 canonical、Open Graph 和 Twitter Card。请先确认 Halo 的外部访问地址正确。已由插件输出时请关闭。
+        - $formkit: checkbox
+          name: structuredData
+          label: 文章结构化数据
+          value: false
+          help: 在文章详情页输出 BlogPosting JSON-LD，包含标题、作者、时间和封面。使用同类 SEO 插件时请关闭。

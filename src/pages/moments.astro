@@ -1,0 +1,28 @@
+---
+import PageHead from "../components/PageHead.astro";
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+import CollectionHeader from "../components/CollectionHeader.astro";
+import ListResults from "../components/ListResults.astro";
+import MomentEntry from "../components/MomentEntry.astro";
+---
+
+<Layout contentClass="moments">
+  <PageHead
+    slot="head"
+    title="${title}"
+    pager="moments"
+    path="${#lists.isEmpty(param.tag)} ? ${'/moments' + pageSuffix} : @{${'/moments' + pageSuffix}(tag=${param.tag[0]})}"
+  />
+  <CollectionHeader kind="moments" />
+  <ListResults kind="moments">
+    <p
+      class="empty"
+      th:if="${#lists.isEmpty(moments.items)}"
+      th:text="#{moments.empty}"
+    ></p>
+    <HaloBlock th:each="moment : ${moments.items}">
+      <MomentEntry />
+    </HaloBlock>
+  </ListResults>
+</Layout>

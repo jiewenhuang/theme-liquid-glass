@@ -2,6 +2,6 @@
   "emmet.includeLanguages": {
     "astro": "html"
   },
-  "i18n-ally.localesPaths": ["demo-themes/theme-earth/i18n"],
+  "i18n-ally.localesPaths": ["i18n"],
   "editor.defaultFormatter": "oxc.oxc-vscode"
 }

@@ -8,6 +8,7 @@ import { pathExists, walkFiles } from "../packages/astro-halo/src/files.ts";
 
 const files = Object.create(null);
 files["theme.yaml"] = await fs.readFile("theme.yaml");
+files["LICENSE"] = await fs.readFile("LICENSE");
 const theme = parse(files["theme.yaml"].toString("utf8"));
 const name = theme?.metadata?.name;
 const version = theme?.spec?.version;

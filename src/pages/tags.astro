@@ -1,17 +1,46 @@
 ---
+import PageHead from "../components/PageHead.astro";
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout pageTitleKey="tags.title">
-  <div class="tag-cloud" role="list" th:attr="aria-label=#{tags.title}">
-    <a
-      th:each="tag : ${tags}"
-      class="tag-pill"
-      role="listitem"
-      th:href="@{${tag.status.permalink}}"
+<Layout contentClass="term-index">
+  <PageHead slot="head" title="#{tags.title}" path="${site.routes.tagsUri}" />
+  <HaloBlock th:with="labels=${tags.?[postCount gt 0]}">
+    <header class="term-heading">
+      <h1 th:text="#{tags.title}"></h1>
+      <span class="archive-total" th:text="${#lists.size(labels)}"></span>
+    </header>
+    <p
+      class="empty"
+      th:if="${#lists.isEmpty(labels)}"
+      th:text="#{tags.empty}"
+    ></p>
+    <nav
+      class="tag-index"
+      th:unless="${#lists.isEmpty(labels)}"
+      th:attr="aria-label=#{tags.title}"
     >
-      <span th:text="${tag.spec.displayName}"></span>
-      <span class="tag-pill__count" th:text="${tag.postCount}"></span>
-    </a>
-  </div>
+      <a
+        class="tag-link"
+        th:each="tag : ${labels}"
+        th:href="@{${tag.status.permalink}}"
+        th:attr="data-color=${tag.spec.color},data-count=${tag.postCount}"
+      >
+        <span class="tag-hash" aria-hidden="true">
+          #
+        </span>
+        <span class="tag-name" th:text="${tag.spec.displayName}"></span>
+        <span
+          class="term-count"
+          aria-hidden="true"
+          th:text="${tag.postCount}"
+        ></span>
+        <span
+          class="sr-only"
+          th:text="${tag.postCount == 1} ? #{posts.one} : #{posts.count(${tag.postCount})}"
+        ></span>
+      </a>
+    </nav>
+  </HaloBlock>
 </Layout>

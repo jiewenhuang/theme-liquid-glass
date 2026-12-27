@@ -1,0 +1,85 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  kind: "moments" | "photos" | "links";
+}
+const { kind } = Astro.props;
+const moments = kind === "moments";
+const photos = kind === "photos";
+const count = moments
+  ? "moments.total"
+  : photos
+    ? "photos.total"
+    : "#lists.size(links)";
+const all = moments ? "#{tags.all}" : "#{collection.all}";
+const selected = moments
+  ? "#lists.isEmpty(param.tag) ? null : param.tag[0]"
+  : photos
+    ? "#lists.isEmpty(param.group) ? null : param.group[0]"
+    : "group";
+const options = moments ? "tags" : photos ? "groups" : "simpleGroups";
+const key = moments ? "name" : "metadata.name";
+const path = moments
+  ? "@{/moments(tag=${option.name})}"
+  : photos
+    ? "@{${photoUrl.list(option.metadata.name)}}"
+    : "@{/links(group=${option.metadata.name})}";
+---
+
+<header class="category-header collection-header">
+  <div id="list-heading">
+    <h1 th:text={kind === "links" ? "${linksTitle}" : "${title}"}></h1>
+    <span
+      class="archive-total"
+      th:text={`#{${kind}.count(\${${count}})}`}
+    ></span>
+  </div>
+  <nav
+    class="filters"
+    th:attr={
+      moments ? "aria-label=#{tags.title}" : "aria-label=#{collection.groups}"
+    }
+  >
+    <details th:with={`selected=\${${selected}},options=\${${options}}`}>
+      <summary>
+        <Icon name="filter" />
+        <span
+          th:if={`\${#strings.isEmpty(selected) or #lists.isEmpty(options) or !#lists.contains(options.![${key}], selected)}`}
+          th:text={all}
+        ></span>
+        <span
+          th:each="option : ${options}"
+          th:if={
+            moments
+              ? "${option.name == selected}"
+              : "${option.metadata.name == selected}"
+          }
+          th:text={moments ? "${option.name}" : "${option.spec.displayName}"}
+        ></span>
+        <Icon name="down" />
+      </summary>
+      <div class="filter-list">
+        <a
+          href={`/${kind}`}
+          th:attr="aria-current=${#strings.isEmpty(selected) ? 'page' : null}"
+          th:text={all}
+        ></a>
+        <a
+          th:each="option : ${options}"
+          th:href={path}
+          th:attr={
+            moments
+              ? "aria-current=${option.name == selected ? 'page' : null}"
+              : "aria-current=${option.metadata.name == selected ? 'page' : null}"
+          }
+        >
+          <span
+            th:text={moments ? "${option.name}" : "${option.spec.displayName}"}
+          ></span>
+          {moments && <span th:text="${option.momentCount}"></span>}
+        </a>
+      </div>
+    </details>
+  </nav>
+</header>

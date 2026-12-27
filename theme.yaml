@@ -1,16 +1,18 @@
 apiVersion: theme.halo.run/v1alpha1
 kind: Theme
 metadata:
-  name: astro-starter
+  name: theme-liquid-glass
 spec:
-  displayName: Astro Starter
+  displayName: Liquid Glass
   author:
-    name: Your Name
-    website: https://github.com/YourName
-  description: A starter theme for Halo.
-  logo: https://www.halo.run/logo
-  homepage: https://github.com/halo-sigs/theme-astro-starter
-  issues: https://github.com/halo-sigs/theme-astro-starter/issues
+    name: jiewenhuang
+    website: https://github.com/jiewenhuang
+  description: 支持单栏与双栏、沉浸式背景和液态玻璃导航的 Halo 个人博客主题。
+  logo: /themes/theme-liquid-glass/assets/prism.svg
+  homepage: https://github.com/jiewenhuang/theme-liquid-glass
+  issues: https://github.com/jiewenhuang/theme-liquid-glass/issues
+  settingName: theme-liquid-glass-setting
+  configMapName: theme-liquid-glass-config
   version: "1.0.0"
   requires: ">=2.28.1"
   license:

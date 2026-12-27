@@ -1,0 +1,23 @@
+---
+import PageHead from "../components/PageHead.astro";
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import MomentEntry from "../components/MomentEntry.astro";
+import CollectionComments from "../components/CollectionComments.astro";
+---
+
+<Layout contentClass="moment-detail">
+  <PageHead
+    slot="head"
+    title="|${title} · ${#dates.format(moment.spec.releaseTime ?: moment.metadata.creationTimestamp, 'yyyy.MM.dd HH:mm')}|"
+    path="@{/moments/{name}(name=${moment.metadata.name})}"
+  />
+  <h1 class="collection-back">
+    <a href="/moments">
+      <Icon name="arrow-left" />
+      <span th:text="${title}"></span>
+    </a>
+  </h1>
+  <MomentEntry detail />
+  <CollectionComments kind="Moment" />
+</Layout>

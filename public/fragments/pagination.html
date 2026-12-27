@@ -1,25 +1,37 @@
 <nav
+  class="pagination"
   th:fragment="pagination(items)"
   th:if="${items.totalPages gt 1}"
-  class="pagination"
   th:attr="aria-label=#{pagination.label}"
 >
-  <a
-    th:if="${items.hasPrevious()}"
-    th:href="@{${items.prevUrl}}"
-    class="pagination__prev"
-  >
-    &larr; <span th:text="#{pagination.newer}"></span>
-  </a>
+  <div class="page-turn">
+    <a
+      rel="prev"
+      th:if="${items.hasPrevious()}"
+      th:href="@{${items.prevUrl}}"
+      th:text="#{pagination.previous}"
+    ></a>
+    <button
+      disabled
+      th:unless="${items.hasPrevious()}"
+      th:text="#{pagination.previous}"
+    ></button>
+  </div>
   <span
-    class="pagination__info"
+    aria-current="page"
     th:text="|${items.page} / ${items.totalPages}|"
   ></span>
-  <a
-    th:if="${items.hasNext()}"
-    th:href="@{${items.nextUrl}}"
-    class="pagination__next"
-  >
-    <span th:text="#{pagination.older}"></span> &rarr;
-  </a>
+  <div class="page-turn">
+    <a
+      rel="next"
+      th:if="${items.hasNext()}"
+      th:href="@{${items.nextUrl}}"
+      th:text="#{pagination.next}"
+    ></a>
+    <button
+      disabled
+      th:unless="${items.hasNext()}"
+      th:text="#{pagination.next}"
+    ></button>
+  </div>
 </nav>

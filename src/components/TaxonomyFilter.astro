@@ -1,0 +1,59 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Icon from "./Icon.astro";
+interface Props {
+  tags?: boolean;
+}
+const { tags = false } = Astro.props;
+---
+
+<nav
+  class="filters"
+  th:attr={tags ? "aria-label=#{tags.title}" : "aria-label=#{categories.title}"}
+  th:with={
+    tags
+      ? "choices=${tagFinder.listAll()},current=${tag}"
+      : "choices=${categoryFinder.list(1, 12)},current=${category}"
+  }
+>
+  <details
+    th:if={tags ? "${!#lists.isEmpty(choices)}" : "${choices.total > 0}"}
+  >
+    <summary>
+      <Icon name="filter" />
+      <span th:text="${current != null} ? ${current.spec.displayName} : #{categories.all}"></span>
+      <Icon name="down" />
+    </summary>
+    <div class="filter-list">
+      <a
+        href={tags ? undefined : "/"}
+        th:href={tags ? "${site.routes.tagsUri}" : undefined}
+        th:attr="aria-current=${current == null ? 'page' : null}"
+        th:text={tags ? "#{tags.all}" : "#{categories.all}"}
+      ></a>
+      <HaloBlock
+        th:each={tags ? "item : ${choices}" : "item : ${choices.items}"}
+      >
+        <a
+          th:unless={
+            tags
+              ? "${item.postCount == 0 and current?.metadata?.name != item.metadata.name}"
+              : "${item.spec.hideFromList}"
+          }
+          th:href="@{${item.status.permalink}}"
+          th:attr="aria-current=${current?.metadata?.name == item.metadata.name ? 'page' : null}"
+        >
+          <span th:text="${item.spec.displayName}"></span>
+          <span th:text="${item.postCount}"></span>
+        </a>
+      </HaloBlock>
+      {!tags && (
+        <a
+          th:if="${choices.hasNext()}"
+          th:href="${site.routes.categoriesUri}"
+          th:text="#{nav.more}"
+        ></a>
+      )}
+    </div>
+  </details>
+</nav>

@@ -1,0 +1,154 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Profile from "./Profile.astro";
+import Icon from "./Icon.astro";
+---
+
+<aside
+  class="home-sidebar hidden content-start lg:grid"
+  th:if="${theme.config.layout?.home == 'double' and (theme.config.sidebar?.modules == null or !#lists.isEmpty(theme.config.sidebar.modules))}"
+  th:attr="aria-label=#{side.label}"
+  th:with="side=${theme.config.sidebar},modules=${side?.modules ?: {'profile','stats','popular','categories','tags'}},labels=${(#lists.contains(modules,'tags') or #lists.contains(modules,'stats')) ? tagFinder.listAll().?[postCount gt 0] : null}"
+>
+  <HaloBlock th:each="widget : ${modules}">
+    <section class="sidebar-card author frost" th:if="${widget == 'profile'}">
+      <Profile sidebar />
+    </section>
+    <section
+      class="sidebar-card counts frost"
+      th:if="${widget == 'stats'}"
+      th:with="stats=${siteStatsFinder.getStats()}"
+    >
+      <a th:href="${site.routes.archivesUri}">
+        <strong th:text="${stats.post}"></strong>
+        <span th:text="#{posts.title}"></span>
+      </a>
+      <a th:href="${site.routes.categoriesUri}">
+        <strong th:text="${stats.category}"></strong>
+        <span th:text="#{categories.title}"></span>
+      </a>
+      <a th:href="${site.routes.tagsUri}">
+        <strong th:text="${#lists.size(labels)}"></strong>
+        <span th:text="#{tags.title}"></span>
+      </a>
+    </section>
+    <HaloBlock th:if="${widget == 'popular' or widget == 'latest'}">
+      <HaloBlock th:with="popular=${widget == 'popular'},rankedPosts=${postFinder.list({page:1, size:5, sort:{(popular ? 'stats.visit,desc' : 'spec.publishTime,desc')}}).items}">
+        <section
+          class="sidebar-card frost"
+          th:unless="${#lists.isEmpty(rankedPosts)}"
+        >
+          <h2>
+            <span th:if="${popular}">
+              <Icon name="fire" />
+            </span>
+            <span th:unless="${popular}">
+              <Icon name="time" />
+            </span>
+            <span th:text="${popular} ? #{side.popular} : #{side.latest}"></span>
+          </h2>
+          <ol class="headlines" th:classappend="${widget}">
+            <li th:each="item : ${rankedPosts}">
+              <a
+                th:href="@{${item.status.permalink}}"
+                th:text="${item.spec.title}"
+              ></a>
+            </li>
+          </ol>
+        </section>
+      </HaloBlock>
+    </HaloBlock>
+    <HaloBlock th:if="${widget == 'categories'}">
+      <section
+        class="sidebar-card frost"
+        th:with="cats=${categoryFinder.list(1,6).items}"
+      >
+        <h2>
+          <Icon name="folder" />
+          <a
+            th:href="${site.routes.categoriesUri}"
+            th:text="#{categories.title}"
+          ></a>
+        </h2>
+        <a
+          class="side-row"
+          th:each="cat : ${cats}"
+          th:unless="${cat.spec.hideFromList}"
+          th:href="@{${cat.status.permalink}}"
+        >
+          <span th:text="${cat.spec.displayName}"></span>
+          <span th:text="${cat.postCount}"></span>
+        </a>
+      </section>
+    </HaloBlock>
+    <HaloBlock th:if="${widget == 'tags'}">
+      <section class="sidebar-card frost" th:unless="${#lists.isEmpty(labels)}">
+        <h2>
+          <Icon name="hashtag" />
+          <a th:href="${site.routes.tagsUri}" th:text="#{tags.title}"></a>
+        </h2>
+        <div class="tag-cloud">
+          <a
+            th:each="label, i : ${labels}"
+            th:if="${i.index lt 12}"
+            th:href="@{${label.status.permalink}}"
+            th:text="${label.spec.displayName}"
+          ></a>
+        </div>
+      </section>
+    </HaloBlock>
+    <section class="sidebar-card frost" th:if="${widget == 'archives'}">
+      <h2>
+        <Icon name="calendar" />
+        <a th:href="${site.routes.archivesUri}" th:text="#{archives.title}"></a>
+      </h2>
+      <HaloBlock th:each="year : ${postFinder.archives(1,12).items}">
+        <a
+          class="side-row"
+          th:each="month : ${year.months}"
+          th:href="|${site.routes.archivesUri}/${year.year}/${month.month}|"
+        >
+          <span th:text="|${year.year} · ${month.month}|"></span>
+          <span th:text="${#lists.size(month.posts)}"></span>
+        </a>
+      </HaloBlock>
+    </section>
+    <HaloBlock th:if="${widget == 'comments'}">
+      <section
+        class="sidebar-card frost"
+        th:with="comments=${commentFinder.list({page:1,size:4,sort:{'spec.creationTime,desc'}}).items}"
+      >
+        <h2>
+          <Icon name="message-2" />
+          <span th:text="#{side.comments}"></span>
+        </h2>
+        <p class="comment" th:each="comment : ${comments}">
+          <strong th:text="${comment.owner.displayName}"></strong>
+          <span th:text="${comment.spec.raw}"></span>
+        </p>
+        <p th:if="${#lists.isEmpty(comments)}" th:text="#{side.empty}"></p>
+      </section>
+    </HaloBlock>
+    <section
+      class="sidebar-card frost"
+      th:if="${widget == 'announcement' and !#strings.isEmpty(side?.announcement)}"
+    >
+      <h2>
+        <Icon name="announcement" />
+        <span th:text="#{side.announcement}"></span>
+      </h2>
+      <p class="whitespace-pre-line" th:text="${side.announcement}"></p>
+    </section>
+    <section
+      class="sidebar-card frost"
+      th:if="${widget == 'custom' and !#strings.isEmpty(side?.html)}"
+    >
+      <iframe
+        sandbox=""
+        referrerpolicy="no-referrer"
+        loading="lazy"
+        th:attr="srcdoc=${side.html},title=#{side.custom}"
+      ></iframe>
+    </section>
+  </HaloBlock>
+</aside>

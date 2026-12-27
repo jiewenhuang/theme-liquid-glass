@@ -18,18 +18,11 @@ import { unzipSync } from "fflate";
 import { parse } from "yaml";
 
 function assertPostTemplate(html) {
-  assert.match(html, /th:src="\$\{site\.darkLogo\}"/);
   assert.match(html, /data-resource-name=\$\{_resourceReference\?\.name\}/);
-  assert.match(
-    html,
-    /<th:block th:with="cursor=\$\{postFinder\.cursor\(post\.metadata\.name, /,
-  );
-  assert.match(html, /th:text="#\{posts\.previous\}"/);
   assert.match(
     html,
     /class="halo-content" th:utext="\$\{post\.content\.content\}"/,
   );
-  assert.match(html, /th:text="#\{user\.login\}"/);
 }
 
 // Keep builds, file watcher events and intentional failures out of the
@@ -81,7 +74,9 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "tsconfig.json",
+    "LICENSE",
     "theme.yaml",
+    "settings.yaml",
     "astro.config.mjs",
   ]) {
     cpSync(file, resolve(file), {
@@ -178,8 +173,10 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
   await waitUntil(() => logs().includes("Missing Halo template"));
   assert.equal(read(copy), updated);
   assert.throws(() => astro("build"), /Missing Halo template/);
-  write(fragment, original + "\n");
-  await waitUntil(() => read(copy) === original + "\n");
+  // This class exists only in a Thymeleaf fragment, outside src/.
+  const fragmentWithClass = original + '<div class="p-[313px]"></div>\n';
+  write(fragment, fragmentWithClass);
+  await waitUntil(() => read(copy) === fragmentWithClass);
 
   assert.throws(
     () => astro("build", "--outDir", "./templates"),
@@ -192,12 +189,37 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
   const before = readFileSync(archive);
   const contents = unzipSync(before);
   assert.ok(contents["theme.yaml"] && contents[index] && contents[copy]);
+  assert.equal(Buffer.from(contents["LICENSE"]).toString(), read("LICENSE"));
+  assert.equal(
+    Buffer.from(
+      contents["templates/assets/liquid-glass-LICENSE.txt"],
+    ).toString(),
+    read("src/components/liquid-glass/LICENSE"),
+  );
+  assert.equal(
+    Buffer.from(contents["settings.yaml"]).toString(),
+    read("settings.yaml"),
+  );
+  assert.equal(parse(read("settings.yaml")).metadata.name, spec.settingName);
+  const styles = Object.entries(contents)
+    .filter(([file]) => file.endsWith(".css"))
+    .map(([, bytes]) => Buffer.from(bytes).toString())
+    .join("");
+  assert.match(styles, /\.lg\\:grid/);
+  assert.match(styles, /padding:\s*313px/);
+  // The glass component registers "components" before Tailwind's reset at runtime.
+  assert.match(
+    styles,
+    /@layer base\b[\s\S]*@layer richtext\b[\s\S]*--halo-content-table-cell-padding/,
+  );
+  assert.match(styles, /\.halo-table-wrapper/);
+  assert.match(styles, /taskList/);
   assertPostTemplate(Buffer.from(contents[post]).toString());
   const messageKeys = new Set();
   for (const [file, bytes] of Object.entries(contents)) {
     assert.match(
       file,
-      /^(?:theme\.yaml$|templates\/|i18n\/[\w-]+\.properties$)/,
+      /^(?:LICENSE$|(?:theme|settings)\.yaml$|templates\/|i18n\/[\w-]+\.properties$)/,
     );
     assert.doesNotMatch(file, /\.astro-halo-/);
     if (file.endsWith(".html")) {

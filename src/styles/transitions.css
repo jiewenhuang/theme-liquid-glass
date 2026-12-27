@@ -1,0 +1,64 @@
+/* Leave the fixed wallpaper and the live glass controls out of the snapshots. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Fragment visits scope Swup classes to the list, never to the card. */
+  #list-results.is-changing {
+    transition:
+      opacity 220ms ease-out,
+      transform 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  #list-results.is-leaving {
+    opacity: 0.25;
+    transform: translateY(-4px);
+    transition-duration: 65ms;
+  }
+  #list-results.is-rendering.is-animating {
+    opacity: 0.25;
+    transform: translateY(7px);
+  }
+  html.is-changing:not([data-sweep]) {
+    view-transition-name: none;
+    --page-enter: page-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  /* Capture the footer in flow so it can't appear behind a longer outgoing list. */
+  html.is-changing:not([data-sweep]) .page-flow {
+    view-transition-name: page;
+  }
+  html.is-changing:not([data-sweep])::view-transition {
+    pointer-events: none;
+  }
+  /* List and article heights differ. Keep both images at their natural
+     size and align their top edges rather than stretching the text. */
+  ::view-transition-group(page) {
+    animation: none;
+  }
+  ::view-transition-old(page),
+  ::view-transition-new(page) {
+    height: auto;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(page) {
+    translate: 0 var(--page-exit-offset, 0px);
+    animation: page-out 120ms ease-out both;
+  }
+  ::view-transition-new(page) {
+    animation: var(--page-enter);
+  }
+  .page-flow.page-enter {
+    animation: var(--page-enter);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(4px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}

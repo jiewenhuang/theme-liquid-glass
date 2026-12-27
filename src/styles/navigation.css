@@ -1,0 +1,516 @@
+.mast {
+  position: fixed;
+  z-index: 20;
+  inset: 22px 0 auto;
+  margin: auto;
+  width: min(var(--width), 51rem);
+  transition: transform 0.34s ease;
+  font-size: 13px;
+  font-weight: 500;
+}
+body[data-layout="double"] .mast {
+  width: var(--width);
+}
+.mast.tucked:not(:focus-within) {
+  transform: translateY(calc(-100% - 44px));
+}
+.mast-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.mast-panel,
+.mast-content {
+  display: contents;
+}
+.mast .frost:not(.dropdown) {
+  position: relative;
+  isolation: isolate;
+  border-radius: 40px;
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.35);
+}
+.mast .brand,
+.primary,
+.actions,
+.menu-entry,
+.mast summary,
+.mast .actions > :is(button, a):not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mast :is(.brand, .primary, .actions) {
+  padding: 4px;
+  min-height: 44px;
+  gap: 2px;
+}
+.mast .brand {
+  padding-inline: 11px 16px;
+  gap: 8px;
+  justify-self: start;
+  max-width: 100%;
+  min-width: 0;
+}
+.brand img {
+  height: 24px;
+  width: 24px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.brand strong,
+.primary > .menu-entry > a,
+.primary > a {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.primary {
+  position: relative;
+  isolation: isolate;
+  --selection: light-dark(#86758f, #c3b9db);
+  --selection-strength: 28%;
+}
+.dark .primary {
+  --selection-strength: 32%;
+}
+.mast .primary > a,
+.primary > .menu-entry > a,
+.primary > .menu-entry > details > summary,
+.primary > .more > details > summary,
+.mast .more-trigger {
+  color: var(--ink);
+  transition: none;
+}
+.primary > .menu-entry,
+.primary > a,
+.more > details > summary,
+.more-trigger {
+  min-width: 58px;
+  border-radius: 32px;
+  position: relative;
+}
+.primary > a,
+.menu-entry > a,
+.more > details > summary,
+.more-trigger {
+  padding: 0 15px;
+  line-height: 34px;
+  text-align: center;
+  border-radius: 32px;
+  max-width: min(9.4vw, 9rem);
+}
+.menu-entry:has(details) > a {
+  padding-right: 2px;
+}
+.mast summary {
+  list-style: none;
+  gap: 4px;
+}
+.mast summary::-webkit-details-marker {
+  display: none;
+}
+.menu-entry summary {
+  min-height: 34px;
+  width: 24px;
+}
+.mast details[open] > summary .icon {
+  transform: rotate(180deg);
+}
+.dropdown {
+  background: var(--solid);
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px;
+  width: 13rem;
+  max-height: 65vh;
+  overflow: auto;
+  z-index: 3;
+}
+.more {
+  position: relative;
+  border-radius: 32px;
+}
+.more:has(.more-trigger) > details {
+  display: none;
+}
+.more-trigger,
+.more-trigger span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.more-trigger span {
+  white-space: nowrap;
+}
+.more-trigger .icon {
+  transition: transform 0.2s ease;
+}
+.more-trigger[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+.more-panel {
+  width: max-content;
+  min-width: 9rem;
+  max-width: 16rem;
+  padding: 6px;
+  border-radius: 22px;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+.more-panel:not([data-glass-popup]) {
+  background: var(--solid);
+  border: 1px solid var(--rim);
+  box-shadow: 0 6px 24px var(--shade);
+}
+.more-panel[data-glass-tone="light"],
+.mast .more-trigger[data-glass-tone="light"] {
+  color: #211f2a;
+}
+.more-panel[data-glass-tone="dark"],
+.mast .more-trigger[data-glass-tone="dark"] {
+  color: #fffafd;
+}
+.more-panel [data-glass-list] {
+  max-height: 65svh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.more-panel .dropdown {
+  position: static;
+  transform: none;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.more-panel .dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  line-height: 1.55;
+  color: inherit;
+  border-radius: 16px;
+}
+.more-panel .dropdown a .icon {
+  order: -1;
+  font-size: 16px;
+}
+.more-panel .dropdown a:is(:hover, :focus-visible, [aria-current]) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.more-panel a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.more-panel a[aria-current]::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dropdown a {
+  display: block;
+  line-height: 1.55;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 14px;
+  max-width: none;
+  width: 100%;
+}
+.dropdown a:hover,
+.dropdown [aria-current] {
+  background: var(--edge);
+}
+.dropdown ul ul {
+  padding-left: 1em;
+}
+.more .menu-entry {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.more .menu-entry > a {
+  flex: 1;
+}
+.more .menu-entry:has(details) {
+  display: grid;
+  grid-template-columns: 1fr 32px;
+}
+.more .menu-entry details {
+  display: contents;
+}
+.more .menu-entry details .dropdown {
+  position: static;
+  transform: none;
+  grid-column: 1/-1;
+  width: 100%;
+  padding: 0 0 0 1em;
+  box-shadow: none;
+  border: 0;
+}
+.mast .actions {
+  justify-self: end;
+  grid-column: 3;
+}
+.mast .actions > :is(button, a),
+.mobile-toggle {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  border-radius: 50%;
+}
+.actions > :is(button, a):hover,
+.mobile-toggle:hover {
+  background: var(--highlight);
+}
+.mobile-toggle,
+.dark [data-mode] .icon:first-child,
+html:not(.dark) [data-mode] .icon:last-child {
+  display: none;
+}
+/* GlassLens reads just RGB. Fade the whole lens so its canvas and resting
+   highlight let the same amount of wallpaper show through. */
+.lens-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--selection-strength);
+}
+.menu-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+  background: var(--selection);
+  box-shadow:
+    inset 0 1px 2px #fff,
+    inset 0 -1px 1px var(--rim);
+}
+.primary:not(:has(.lens-host))
+  > :is(
+    [aria-current],
+    .menu-entry:has([aria-current]),
+    .more:has([aria-current])
+  ) {
+  background: color-mix(
+    in srgb,
+    var(--selection) var(--selection-strength),
+    transparent
+  );
+}
+[data-glass-moving] .menu-highlight {
+  opacity: 0;
+}
+@media (max-width: 63.999rem) {
+  .mast {
+    top: 14px;
+    border-radius: 25px;
+    background: color-mix(in srgb, var(--solid) 42%, var(--glass));
+    backdrop-filter: blur(22px) saturate(1.25);
+    border: 1px solid var(--rim);
+    box-shadow: 0 5px 20px var(--shade);
+  }
+  .mast-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+    padding: 5px;
+  }
+  .mast .frost:not(.dropdown) {
+    min-height: auto;
+    box-shadow: none;
+    border: 0;
+    backdrop-filter: none;
+    background: none;
+  }
+  .mast .brand {
+    padding: 4px 10px;
+  }
+  .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .js .mobile-toggle {
+    display: grid;
+    width: 40px;
+    height: 40px;
+  }
+  .mast .actions > :is(button, a) {
+    width: 42px;
+    height: 42px;
+  }
+  .mobile-toggle[aria-expanded="false"] .icon:last-child,
+  .mobile-toggle[aria-expanded="true"] .icon:first-child {
+    display: none;
+  }
+  .mast-panel {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.32s,
+      visibility 0.32s;
+  }
+  .js .mobile-toggle[aria-expanded="false"] + .mast-panel {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+  .mast-content {
+    display: block;
+    min-height: 0;
+    max-height: calc(100dvh - 110px);
+    overflow: auto;
+  }
+  .mast .primary {
+    display: block;
+    padding: 10px;
+  }
+  .primary > .menu-entry,
+  .primary > a {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    max-width: none;
+    white-space: normal;
+    border-radius: 17px;
+  }
+  .primary .menu-entry > a,
+  .primary > a {
+    flex: 1;
+    line-height: 1.6;
+    white-space: normal;
+    text-align: left;
+    max-width: none;
+    padding: 11px 16px;
+  }
+  .menu-entry details {
+    display: contents;
+  }
+  .menu-entry summary {
+    width: 44px;
+  }
+  .menu-entry .dropdown {
+    position: static;
+    transform: none;
+    width: 100%;
+    border: none;
+    background: none;
+    box-shadow: none;
+    padding: 0 12px 8px;
+    backdrop-filter: none;
+  }
+  .mast .actions {
+    width: 100%;
+    padding: 6px 0;
+    border-top: 1px solid var(--edge);
+    border-radius: 0;
+    gap: 16px;
+  }
+  html:not(.js) .mast {
+    position: relative;
+    margin-bottom: 20px;
+  }
+}
+html:not(.js) .mast .actions > [data-mode] {
+  display: none;
+}
+
+.dark .brand img[src$="/assets/prism.svg"] {
+  filter: invert(1);
+}
+.glass-face {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -2;
+  --glass-tint: #fff;
+}
+.dark .glass-face {
+  --glass-tint: #292433;
+}
+/* Keep the CSS glass until the canvas has the same tone as the menu text. */
+.light .glass-face[data-glass-tone="dark"],
+.dark .glass-face[data-glass-tone="light"] {
+  visibility: hidden;
+}
+.light
+  :is(.mast, .mast .frost):has(
+    > .glass-face[data-glass-ready][data-glass-tone="light"]
+  ),
+.dark
+  :is(.mast, .mast .frost):has(
+    > .glass-face[data-glass-ready][data-glass-tone="dark"]
+  ) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.mast .actions:has(.action-group) > :is(a, button) {
+  display: none;
+}
+.mast .actions.frost:has(.action-group) {
+  box-shadow: none;
+  backdrop-filter: none;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.actions .glass-control {
+  display: flex;
+  align-items: center;
+}
+.action-group {
+  --glass-tint: #fff;
+  padding-inline: 5px;
+  gap: 3px;
+}
+.dark .action-group {
+  --glass-tint: #292433;
+}
+.action-group :is(button, a) {
+  color: inherit;
+  padding-inline: 0;
+  height: 34px;
+  width: 36px;
+  transition: background-color 0.15s;
+}
+.action-group :is(button, a):hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.action-group :is(button, a) svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 63.999rem) {
+  .mast .actions.frost:has(.action-group) {
+    /* Leave room for the pill to expand, but keep its oversized canvas
+       out of the menu's scroll height when a toolbar item gains focus. */
+    overflow: clip;
+    padding-block: 10px 13px;
+  }
+  .action-group :is(button, a) {
+    height: 40px;
+    width: 44px;
+  }
+}

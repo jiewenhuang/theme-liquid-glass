@@ -1,0 +1,69 @@
+.page-flow > main:has(.error-page) {
+  display: grid;
+  place-items: center;
+  padding-block: 7rem 2rem;
+}
+.page-shell:has(.error-page) {
+  width: min(100%, 28rem);
+}
+.error-page {
+  justify-items: center;
+  gap: 16px;
+  padding-block: 8px;
+  text-align: center;
+}
+.error-sign {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font: 600 2.875rem/1 var(--display);
+  letter-spacing: -0.04em;
+}
+.error-sign svg,
+.error-sign span {
+  grid-area: 1 / 1;
+}
+.error-sign svg {
+  width: 210px;
+}
+.error-page h1 {
+  font-size: 1.25rem;
+}
+.error-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.error-page :is(a, button):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.825rem;
+}
+.error-actions > :is(a, button) {
+  min-height: 40px;
+  padding: 0 16px;
+  font-weight: 550;
+  border-radius: 99px;
+  background: var(--highlight);
+  box-shadow:
+    inset 0 1px 1px var(--rim),
+    0 2px 6px var(--shade);
+}
+.error-actions a {
+  background: var(--accent);
+  color: var(--solid);
+}
+.error-page .icon {
+  font-size: 1rem;
+}
+.error-back {
+  color: var(--soft);
+  min-height: 32px;
+}
+.error-page :is(a, button):hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

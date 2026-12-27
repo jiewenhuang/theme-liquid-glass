@@ -1,0 +1,35 @@
+/* Match both official widgets through their public variables. They inherit
+   from body even when the plugin injects a color scheme on html later. */
+body {
+  --halo-search-widget-base-font-family: var(--display);
+  --halo-search-widget-base-font-size: 0.9375rem;
+  --halo-search-widget-base-rounded: 15px;
+  /* Shared by highlighted words on idle hits and the background under white selected text. */
+  --halo-search-widget-primary-color: light-dark(#57406f, #9164b1);
+  --halo-search-widget-content-color: var(--ink);
+  --halo-search-widget-muted-color: color-mix(
+    in srgb,
+    var(--soft) 82%,
+    transparent
+  );
+  --halo-search-widget-base-bg-color: var(--solid);
+  --halo-search-widget-modal-bg-color: light-dark(#faf8fbf7, #1e1b26f7);
+  --halo-search-widget-modal-layer-color: light-dark(#28213455, #110b1f9c);
+  --halo-search-widget-hit-bg-color: light-dark(#ebe9ed, #060509);
+  --halo-search-widget-divider-color: var(--edge);
+  --halo-search-widget-kbd-border-color: var(--edge);
+  --halo-search-widget-kbd-shadow: none;
+  --halo-cw-primary-1-color: light-dark(#674e85, #79559b);
+  --halo-cw-primary-2-color: light-dark(#775c96, #875eb0);
+  --halo-cw-primary-3-color: light-dark(#50386b, #614280);
+  --halo-cw-text-1-color: var(--ink);
+  --halo-cw-text-2-color: var(--soft);
+  --halo-cw-text-3-color: color-mix(in srgb, var(--soft) 82%, transparent);
+  --halo-cw-muted-1-color: color-mix(in srgb, var(--ink) 33%, transparent);
+  --halo-cw-muted-2-color: var(--edge);
+  --halo-cw-muted-3-color: var(--solid);
+  --halo-cw-avatar-rounded: 50%;
+  --halo-cw-base-font-family: var(--display);
+  --halo-cw-base-font-size: 0.9375rem;
+  --halo-cw-base-rounded: 14px;
+}

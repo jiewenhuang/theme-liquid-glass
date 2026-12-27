@@ -1,0 +1,85 @@
+/* Custom colours supply the hue. Keep foreground lightness independent of the
+   wallpaper and reserve a quieter neutral fallback for unreadable images. */
+:root:is([data-accent], [data-accent-dark], :has(.wallpaper .custom)) {
+  --theme-color: var(--day-color, #777);
+  &.dark {
+    --theme-color: var(--night-color, #777);
+  }
+  --accent: light-dark(#3c3c42, #ebebef);
+  --solid: light-dark(#fafafa, #232327);
+  --control-accent: #585860;
+  /* GlassSelect samples the first painted ancestor, not the fixed image. */
+  background-color: var(--solid);
+}
+@supports (color: oklch(from red l c h)) {
+  :root:is([data-accent], [data-accent-dark], :has(.wallpaper .custom)) {
+    --accent: light-dark(
+      oklch(from var(--theme-color) 36% min(c, 0.115) h),
+      oklch(from var(--theme-color) 92% min(c, 0.075) h)
+    );
+    --solid: light-dark(
+      oklch(from var(--theme-color) 98% min(c, 0.009) h),
+      oklch(from var(--theme-color) 25% min(c, 0.018) h)
+    );
+    /* The widgets use white foregrounds even in dark mode. */
+    --control-accent: light-dark(
+      oklch(from var(--theme-color) 44% min(c, 0.13) h),
+      oklch(from var(--theme-color) 50% min(c, 0.13) h)
+    );
+  }
+}
+:root:is([data-accent], [data-accent-dark], :has(.wallpaper .custom)) .primary {
+  --selection: color-mix(in srgb, var(--accent) 70%, var(--solid));
+}
+:root:is([data-accent], [data-accent-dark], :has(.wallpaper .custom)) body {
+  --halo-search-widget-primary-color: var(--control-accent);
+  --halo-cw-primary-1-color: var(--control-accent);
+  --halo-cw-primary-2-color: color-mix(
+    in srgb,
+    var(--halo-cw-primary-1-color) 90%,
+    white
+  );
+  --halo-cw-primary-3-color: color-mix(
+    in srgb,
+    var(--halo-cw-primary-1-color) 86%,
+    black
+  );
+}
+
+/* Keep the original layout and let the photograph run behind the text. */
+body[data-wall-exposed] {
+  --wall-text: #fff;
+  --wall-shadow:
+    0 0 3px rgb(5 12 24 / 80%), 0 1px 5px rgb(5 12 24 / 70%),
+    0 2px 12px rgb(5 12 24 / 55%);
+  &[data-wall-tone="light"] {
+    --wall-text: #1a191d;
+  }
+  &[data-wall-tone] {
+    --wall-shadow: none;
+  }
+  &
+    :is(
+      .intro,
+      .feed-label,
+      .home .pagination > span,
+      .credit-inner:not(.frost)
+    ) {
+    --ink: var(--wall-text);
+    --soft: var(--wall-text);
+    --accent: var(--wall-text);
+    color: var(--wall-text);
+    text-shadow: var(--wall-shadow);
+  }
+  &:not([data-wall-tone]) .intro h1 {
+    text-shadow:
+      0 1px 4px rgb(5 12 24 / 65%),
+      0 2px 16px rgb(5 12 24 / 55%);
+  }
+  &:not([data-wall-tone]) .feed-label .icon {
+    filter: drop-shadow(0 1px 2px #071020);
+  }
+  & .filters summary {
+    background: var(--glass);
+  }
+}

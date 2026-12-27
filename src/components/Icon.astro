@@ -1,0 +1,16 @@
+---
+import { icons } from "@iconify-json/mingcute";
+interface Props {
+  name: string;
+}
+const icon = icons.icons[Astro.props.name + "-line"];
+---
+
+<svg
+  class="icon"
+  width="1em"
+  height="1em"
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  set:html={icon.body}
+/>

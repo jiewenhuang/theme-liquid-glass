@@ -1,0 +1,43 @@
+---
+import PageHead from "../components/PageHead.astro";
+import Layout from "../layouts/Layout.astro";
+import ListResults from "../components/ListResults.astro";
+---
+
+<Layout contentClass="author-archive">
+  <PageHead
+    slot="head"
+    title="${author.spec.displayName}"
+    type="profile"
+    pager="posts"
+    path="${author.status.permalink + pageSuffix}"
+    description="${author.spec.bio}"
+    image="${author.spec.avatar}"
+  />
+  <header id="list-heading" class="author-profile">
+    <span class="author-mark" aria-hidden="true">
+      <span th:text="${#strings.substring(author.spec.displayName,0,1)}"></span>
+      <img
+        th:if="${!#strings.isEmpty(author.spec.avatar)}"
+        th:src="${author.spec.avatar}"
+        width="60"
+        height="60"
+        alt=""
+      />
+    </span>
+    <div>
+      <div class="author-name">
+        <h1 th:text="${author.spec.displayName}"></h1>
+        <span
+          class="archive-total"
+          th:text="${posts.total == 1} ? #{posts.one} : #{posts.count(${posts.total})}"
+        ></span>
+      </div>
+      <p
+        th:if="${!#strings.isEmpty(author.spec.bio)}"
+        th:text="${author.spec.bio}"
+      ></p>
+    </div>
+  </header>
+  <ListResults kind="author" />
+</Layout>

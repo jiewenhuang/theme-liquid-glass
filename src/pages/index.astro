@@ -1,14 +1,53 @@
 ---
-import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import PageHead from "../components/PageHead.astro";
+import ListResults from "../components/ListResults.astro";
+import Icon from "../components/Icon.astro";
+import TaxonomyFilter from "@/components/TaxonomyFilter.astro";
+import HomeSidebar from "@/components/HomeSidebar.astro";
+import Profile from "@/components/Profile.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout>
-  <Fragment slot="head">
-    <title th:text="${site.title}"></title>
-  </Fragment>
+  <PageHead
+    slot="head"
+    home
+    title="${site.title}"
+    pager="posts"
+    path="${pageNumber gt 1 ? pageSuffix : '/'}"
+  />
 
-  <HaloBlock th:replace="~{fragments/post-list}" />
-
-  <HaloBlock th:replace="~{fragments/pagination :: pagination(${posts})}" />
+  <div
+    class="home"
+    th:with="profile=${theme.config.profile},intro=${theme.config.layout?.intro ?: 'minimal'}"
+  >
+    <div id="list-heading">
+      <header
+        class="intro"
+        th:if="${posts.page == 1 and intro != 'content'}"
+        th:attr="data-intro=${intro}"
+      >
+        <Profile />
+      </header>
+      <h1
+        class="sr-only"
+        th:if="${posts.page != 1 or intro == 'content'}"
+        th:text="${site.title}"
+      ></h1>
+    </div>
+    <div class="columns">
+      <div class="feed grid content-start" th:with="homeFeed=true">
+        <div class="feed-tools">
+          <span class="feed-label">
+            <Icon name="align-left-2" />
+            <span th:text="#{posts.title}"></span>
+            <span class="total" th:text="${posts.total}"></span>
+          </span>
+          <TaxonomyFilter />
+        </div>
+        <ListResults kind="home" />
+      </div>
+      <HomeSidebar />
+    </div>
+  </div>
 </Layout>
