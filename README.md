@@ -2,7 +2,7 @@
 
 一款适用于 **Halo 2.28.1 及以上版本**的个人博客主题。桌面可以选单栏或双栏，手机自动切到单栏。浅色和深色模式各用一张壁纸，链接、菜单和按钮可以跟着壁纸换色。
 
-[安装与升级](#安装与升级) · [主题设置](#主题设置) · [插件支持](#插件支持) · [页面预览](#页面预览) · [更新日志](CHANGELOG.md)
+[安装与升级](#安装与升级) · [主题设置](#主题设置) · [插件支持](#插件支持) · [页面预览](#页面预览) · [更多作品](#更多作品) · [更新日志](CHANGELOG.md)
 
 ![Liquid Glass 在桌面浅色模式和手机深色模式下的首页](docs/images/cover.webp)
 
@@ -71,6 +71,27 @@ pnpm run package
 **切换壁纸后颜色没有变化？** 在「外观」中确认主题色为「跟随壁纸」。跨域图片、灰度图片或取色失败时会使用中性色。也可以选择统一自定义，或为明暗模式分别指定颜色。
 
 **为什么没有液态玻璃效果？** 检查「外观 → 启用液态玻璃与换色动效」。浏览器不支持 WebGL2、系统要求减少动态效果或透明度、开启高对比度卡片时，主题使用静态样式。文章链接和菜单仍可使用。
+
+## 更多作品
+
+<table>
+  <thead>
+    <tr>
+      <th width="50%"><a href="https://www.jiewen.run/product/TinyTale-config">TinyTale 小程序</a></th>
+      <th width="50%"><a href="https://www.jiewen.run/product/theme-baicha">白茶阅读室主题</a></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://www.jiewen.run/product/TinyTale-config"><img src="docs/images/tinytale.webp" alt="TinyTale 微信小程序码和手机界面预览"></a></td>
+      <td><a href="https://www.jiewen.run/product/theme-baicha"><img src="docs/images/baicha.webp" alt="白茶阅读室的侧栏与首页布局"></a></td>
+    </tr>
+    <tr>
+      <td>在微信里读博客、逛图库、留评论，随手发布瞬间。</td>
+      <td>为长文阅读而设计，拖动模块编排作品、书架和相册。</td>
+    </tr>
+  </tbody>
+</table>
 
 ## 开发与许可
 
