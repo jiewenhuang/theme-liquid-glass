@@ -334,6 +334,16 @@ pnpm run package   # 重新构建、校验并打包
 
 开发与生产都检查 `th:replace` 和 `th:insert` 中静态可确定的本地文件引用。例如引用 `~{fragments/post-list}` 时，必须有对应的 `fragments/post-list.html`。动态文件名、当前模板内的选择器和插件协议交给 Halo 解析。构建和打包还会拦截开发状态文件、Vite 客户端及开发标记。
 
+### GitHub Release 自动打包
+
+[打包工作流](../.github/workflows/release.yaml) 会在目标分支为 `main` 的 PR 上安装锁定依赖、执行 `pnpm run package` 并检查 ZIP 完整性。PR 只验证构建。单独推送标签或保存 Release 草稿都不会上传附件。
+
+1. 发布前更新 `theme.yaml` 的 `spec.version` 和更新日志。可用 `HALO_RELEASE_TAG=v1.0.0 pnpm run package` 在本地检查版本并生成安装包，再按上文步骤在 Halo 验收。
+2. 选择包含该工作流且已验收的提交，创建并发布 GitHub Release。标签必须与主题版本一致，允许加前缀 `v`。例如 `1.0.0` 和 `v1.0.0` 都对应 `spec.version: "1.0.0"`。预发布版本也需精确匹配，例如 `v1.0.0-rc.1` 对应 `1.0.0-rc.1`。
+3. 发布后，在 Actions 中查看 **Halo theme package**。工作流从标签对应的源码重新打包，校验成功后将主题 ZIP 附加到该 Release 的 **Assets**。版本不符会中止打包，已有的同名附件不会被覆盖。工作流使用仓库自带的 `GITHUB_TOKEN`，不向 Halo 应用市场推送。
+
+打包范围遵循 [Halo 构建与打包指南](https://docs.halo.run/developer-guide/theme/packaging)。本项目将生产模板放在 `dist/templates/`，因此上传时只选择 `dist/*.zip`。
+
 ## 其他脚本
 
 | 命令                    | 作用                                                            |

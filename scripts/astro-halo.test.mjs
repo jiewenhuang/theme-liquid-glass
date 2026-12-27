@@ -183,12 +183,17 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
     /non-overlapping directories/,
   );
   write("i18n/local-notes.txt", "not a message bundle");
-  pnpm("run", "package");
   const { metadata, spec } = parse(read("theme.yaml"));
+  env.HALO_RELEASE_TAG = `v${spec.version}`;
+  pnpm("run", "package");
   const archive = resolve(`dist/${metadata.name}-${spec.version}.zip`);
   const before = readFileSync(archive);
   const contents = unzipSync(before);
   assert.ok(contents["theme.yaml"] && contents[index] && contents[copy]);
+  assert.equal(
+    Buffer.from(contents["theme.yaml"]).toString(),
+    read("theme.yaml"),
+  );
   assert.equal(Buffer.from(contents["LICENSE"]).toString(), read("LICENSE"));
   assert.equal(
     Buffer.from(
@@ -239,16 +244,14 @@ test("Astro 7 dev recovery, incremental updates and production isolation", async
     for (const key of messageKeys)
       assert.ok(keys.has(key), `${file} lacks ${key}`);
   }
+  const repackage = () =>
+    run(process.execPath, "--experimental-strip-types", "scripts/package.mjs");
+  env.HALO_RELEASE_TAG = `v${spec.version}-mismatch`;
+  assert.throws(repackage, /does not match theme.yaml spec.version/);
+  assert.deepEqual(readFileSync(archive), before);
+  delete env.HALO_RELEASE_TAG;
   write("i18n/default.properties", "");
-  assert.throws(
-    () =>
-      run(
-        process.execPath,
-        "--experimental-strip-types",
-        "scripts/package.mjs",
-      ),
-    /Missing or empty i18n\/default.properties/,
-  );
+  assert.throws(repackage, /Missing or empty i18n\/default.properties/);
   write(source, home);
   await waitUntil(() => !read(index).includes("mixed-batch"));
   assert.match(read(index), /\/@vite\/client/);

@@ -10,7 +10,7 @@
 
 ## 安装与升级
 
-1. 确认站点运行 Halo **2.28.1 或更高版本**。准备好 `theme-liquid-glass-1.0.0.zip`，保留 ZIP 格式。
+1. 确认站点运行 Halo **2.28.1 或更高版本**。版本发布后，从 [GitHub Releases](https://github.com/jiewenhuang/theme-liquid-glass/releases) 的 **Assets** 下载 `theme-liquid-glass-1.0.0.zip`，保留 ZIP 格式。发布前可按下方说明从源码打包。
 2. 在 Halo 控制台的「主题」中上传安装包，预览后启用 **Liquid Glass**。
 3. 在「主题 → Liquid Glass → 设置」中选择首页布局、壁纸和页脚，保存后刷新站点。
 
@@ -26,7 +26,7 @@ pnpm install --frozen-lockfile
 pnpm run package
 ```
 
-将生成的 `dist/theme-liquid-glass-1.0.0.zip` 上传到 Halo。GitHub 的「Download ZIP」下载的是源码，需先完成构建。运行博客只需 Halo。
+将生成的 `dist/theme-liquid-glass-1.0.0.zip` 上传到 Halo。GitHub 的「Download ZIP」和「Source code (zip)」都是源码包，需先完成构建。运行博客只需 Halo。
 
 </details>
 

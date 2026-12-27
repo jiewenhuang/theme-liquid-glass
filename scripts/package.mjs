@@ -21,6 +21,13 @@ for (const value of [name, version]) {
   }
 }
 
+const releaseTag = process.env.HALO_RELEASE_TAG;
+if (releaseTag && releaseTag !== version && releaseTag !== `v${version}`) {
+  throw new Error(
+    `Release tag "${releaseTag}" does not match theme.yaml spec.version "${version}".`,
+  );
+}
+
 for (const optional of ["settings.yaml", "settings.yml"]) {
   if (await pathExists(optional)) files[optional] = await fs.readFile(optional);
 }
