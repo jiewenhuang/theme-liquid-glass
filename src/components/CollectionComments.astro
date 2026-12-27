@@ -1,0 +1,23 @@
+---
+import { HaloComment } from "@halo-sigs/astro-halo/components";
+interface Props {
+  kind: "Moment" | "Photo" | "Plugin";
+}
+const { kind } = Astro.props;
+const subject = {
+  Moment: ["moment.halo.run", "name=${moment.metadata.name}"],
+  Photo: ["core.halo.run", "name=${photo.metadata.name}"],
+  Plugin: ["plugin.halo.run", "name=${pluginName}"],
+}[kind];
+---
+
+<section
+  id="comments"
+  class="story-comments"
+  tabindex="-1"
+  th:if="${haloCommentEnabled}"
+  th:attr="aria-label=#{article.comments}"
+>
+  <h2 th:text="#{article.comments}"></h2>
+  <HaloComment group={subject[0]} kind={kind} th:attr={subject[1]} />
+</section>

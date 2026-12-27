@@ -1,0 +1,97 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+
+// Each template supplies Halo expressions, never the browser's request URL.
+interface Props {
+  title: string;
+  path: string;
+  description?: string;
+  image?: string;
+  pager?: "posts" | "archives" | "moments" | "photos";
+  type?: "website" | "article" | "profile";
+  home?: boolean;
+}
+const {
+  title,
+  path,
+  description = "${site.seo.description ?: site.subtitle}",
+  image = "${null}",
+  pager,
+  type = "website",
+  home,
+} = Astro.props;
+const article = type === "article";
+const page = pager ? `\${${pager}.page}` : "1";
+const titleVars = [
+  `pageName=${title}`,
+  `pageNumber=${page}`,
+  "pageLabel=#{seo.page(${pageNumber})}",
+  "heading=${pageNumber gt 1 ? pageName + ' · ' + pageLabel : pageName}",
+].join(",");
+const metaVars = [
+  "origin=${#strings.toString(site.url).replaceAll('/+$','')}",
+  "pageSuffix=${pageNumber gt 1 ? '/page/' + pageNumber : ''}",
+  `route=${path}`,
+  "canonical=${route.startsWith('http://') or route.startsWith('https://') ? route : origin + route}",
+  `summary=${description}`,
+  `cover=${image}`,
+  "media=${cover ?: site.logo}",
+  "picture=${#strings.isEmpty(media) ? null : (media.startsWith('//') ? #strings.substringBefore(origin,':') + ':' + media : (media.matches('(?i)^https?://.+') ? media : (media.startsWith('/') ? origin + media : null)))}",
+].join(",");
+// Thymeleaf's JavaScript inliner serializes values as JSON, including quotes
+// and script delimiters. Never interpolate user text into raw markup.
+const blogPosting = `{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": [[\${pageName}]],
+  "mainEntityOfPage": [[\${canonical}]],
+  "url": [[\${canonical}]],
+  "description": [[\${summary}]],
+  "image": [[\${picture}]],
+  "datePublished": [[\${#strings.toString(post.spec.publishTime)}]],
+  "dateModified": [[\${#strings.toString(post.status.lastModifyTime gt post.spec.publishTime ? post.status.lastModifyTime : post.spec.publishTime)}]],
+  "author": [[\${#strings.isEmpty(post.owner?.displayName) ? null : {'@type':'Person','name':post.owner.displayName,'url':(#strings.isEmpty(post.owner.permalink) ? null : origin + post.owner.permalink)}}]]
+}`;
+---
+
+<HaloBlock th:with={titleVars}>
+  <title th:text={home ? "${heading}" : "|${heading} - ${site.title}|"}></title>
+  <HaloBlock
+    th:if={
+      article
+        ? "${theme.config.seo?.metadata == true or theme.config.seo?.structuredData == true}"
+        : "${theme.config.seo?.metadata == true}"
+    }
+    th:with={metaVars}
+  >
+    <HaloBlock th:if="${theme.config.seo?.metadata == true}">
+      <link rel="canonical" th:href="${canonical}" />
+      <meta property="og:type" content={type} />
+      <meta property="og:site_name" th:content="${site.title}" />
+      <meta property="og:title" th:content="${heading}" />
+      <meta property="og:url" th:content="${canonical}" />
+      <meta
+        name="twitter:card"
+        th:content="${!#strings.isEmpty(cover) and picture != null ? 'summary_large_image' : 'summary'}"
+      />
+      <meta name="twitter:title" th:content="${heading}" />
+      <HaloBlock th:if="${!#strings.isEmpty(summary)}">
+        <meta property="og:description" th:content="${summary}" />
+        <meta name="twitter:description" th:content="${summary}" />
+      </HaloBlock>
+      <HaloBlock th:if="${picture != null}">
+        <meta property="og:image" th:content="${picture}" />
+        <meta name="twitter:image" th:content="${picture}" />
+      </HaloBlock>
+    </HaloBlock>
+    {article && (
+      <script
+        is:inline
+        type="application/ld+json"
+        th:if="${theme.config.seo?.structuredData == true}"
+        th:inline="javascript"
+        set:html={blogPosting}
+      ></script>
+    )}
+  </HaloBlock>
+</HaloBlock>

@@ -1,0 +1,113 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Icon from "./Icon.astro";
+---
+
+<header
+  class="mast"
+  th:with="menu=${menuFinder.getPrimary()},momentsOn=${pluginFinder.available('PluginMoments')},photosOn=${pluginFinder.available('PluginPhotos','>=2.0.0')},linksOn=${pluginFinder.available('PluginLinks')}"
+>
+  <div class="mast-inner">
+    <a class="brand frost" href="/">
+      <img
+        width="32"
+        height="32"
+        alt=""
+        th:src="${site.logo ?: '/themes/theme-liquid-glass/assets/prism.svg'}"
+        th:attr="data-night=${site.darkLogo}"
+      />
+      <strong th:text="${site.title}"></strong>
+    </a>
+    <button
+      type="button"
+      class="mobile-toggle"
+      aria-controls="mast-panel"
+      aria-expanded="false"
+      th:attr="aria-label=#{nav.menu}"
+    >
+      <Icon name="menu" />
+      <Icon name="close" />
+    </button>
+    <div class="mast-panel" id="mast-panel">
+      <div class="mast-content">
+        <nav class="primary frost" th:attr="aria-label=#{nav.menu}">
+          <HaloBlock th:if="${#lists.isEmpty(menu?.menuItems)}">
+            <a href="/" th:text="#{nav.home}"></a>
+            <a
+              th:href="${site.routes.archivesUri}"
+              th:text="#{archives.title}"
+            ></a>
+            <a th:href="${site.routes.tagsUri}" th:text="#{tags.title}"></a>
+            <a
+              th:if="${momentsOn}"
+              href="/moments"
+              th:text="#{moments.title}"
+            ></a>
+            <a th:if="${photosOn}" href="/photos" th:text="#{photos.title}"></a>
+            <a th:if="${linksOn}" href="/links" th:text="#{links.title}"></a>
+          </HaloBlock>
+          <div
+            class="menu-entry"
+            th:each="item : ${menu?.menuItems}"
+            th:if="${(item.status.href != '/moments' or momentsOn) and (item.status.href != '/photos' or photosOn) and (item.status.href != '/links' or linksOn)}"
+          >
+            <a
+              th:href="@{${item.status.href}}"
+              th:text="${item.status.displayName}"
+              th:target="${item.spec.target?.value}"
+              rel="noopener"
+            ></a>
+            <details th:unless="${#lists.isEmpty(item.children)}">
+              <summary th:attr="aria-label=${item.status.displayName}">
+                <Icon name="down" />
+              </summary>
+              <div class="dropdown frost">
+                <HaloBlock th:replace="~{fragments/menu :: children(${item.children})}" />
+              </div>
+            </details>
+          </div>
+          <div class="more" hidden>
+            <details>
+              <summary>
+                <span th:text="#{nav.more}"></span>
+                <Icon name="down" />
+              </summary>
+              <div class="dropdown frost"></div>
+            </details>
+          </div>
+        </nav>
+        <div class="actions frost" th:attr="aria-label=#{nav.tools}">
+          <button
+            type="button"
+            data-search
+            hidden
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Meta+k Control+k"
+            aria-controls="site-search"
+            th:attr="aria-label=#{nav.search}"
+          >
+            <Icon name="search" />
+          </button>
+          <button type="button" data-mode th:attr="aria-label=#{nav.mode}">
+            <Icon name="moon" />
+            <Icon name="sun" />
+          </button>
+          <a
+            sec:authorize="isAnonymous()"
+            href="/login"
+            th:attr="aria-label=#{nav.login}"
+          >
+            <Icon name="user-3" />
+          </a>
+          <a
+            sec:authorize="isAuthenticated()"
+            href="/uc"
+            th:attr="aria-label=#{nav.account}"
+          >
+            <Icon name="user-3" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

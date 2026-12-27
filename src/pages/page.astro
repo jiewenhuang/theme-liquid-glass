@@ -1,17 +1,21 @@
 ---
+import PageHead from "../components/PageHead.astro";
 import { HaloBlock, HaloComment } from "@halo-sigs/astro-halo/components";
 import Layout from "../layouts/Layout.astro";
-import "../styles/content.css";
 ---
 
 <Layout>
-  <Fragment slot="head">
-    <title th:text="|${singlePage.spec.title} - ${site.title}|"></title>
-  </Fragment>
+  <PageHead
+    slot="head"
+    title="${singlePage.spec.title}"
+    path="${singlePage.status.permalink}"
+    description="${singlePage.status.excerpt}"
+    image="${singlePage.spec.cover}"
+  />
 
-  <div class="page-heading">
+  <div>
     <h1 th:text="${singlePage.spec.title}"></h1>
-    <p class="page-meta">
+    <p>
       <span th:text="${#dates.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></span>
     </p>
   </div>

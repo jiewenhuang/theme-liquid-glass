@@ -1,0 +1,201 @@
+<p>
+  傍晚六点，我在书页上折了一个角。灯还没开，窗外最后一点光正好落在那一行字上。半小时后，我想接着读，却把同一段从头看了一遍。那句话第二次读起来，竟然像是另一个人说的。
+</p>
+
+<h2 id="paper">一页纸的两种光线</h2>
+<p>
+  把这页搬到屏幕上，我先保留了三个记号。<strong>粗体</strong>是想记住的词，<em>斜体</em>是默读时略微拖长的音，<mark>这一小段浅色的底</mark>，是我第二天想回来看的地方。试着切换一次明暗模式，看看目光先落在哪儿。<sup
+    id="ref-light"
+    ><a href="#note-light" aria-label="脚注一">[1]</a></sup
+  >
+</p>
+<blockquote>
+  <p>我喜欢的页边距，刚好够在旁边写下一个很小的「嗯」。</p>
+  <p><small>摘自这次试排的铅笔笔记</small></p>
+</blockquote>
+<h3 id="measure">把标点也算进去</h3>
+<p>
+  有些字会把一行撑开，比如
+  <abbr title="Cascading Style Sheets">CSS</abbr
+  >、<code>line-height</code>，还有一串括号里的英文（A Room of One’s
+  Own）。把它们和 H<sub>2</sub>O、12 m<sup>2</sup>
+  放在一起，能看出同一行的基线有没有跳动。
+</p>
+<p>
+  我把页边的小字从 <del>14 像素</del> 改为
+  <ins>相对正文缩小一级</ins>。这样，在浏览器里按 <kbd>⌘</kbd> +
+  <kbd>+</kbd> 放大正文时，它也跟着变大。
+</p>
+
+<h2 id="palette">从一张图里挑颜色</h2>
+<figure>
+  <img
+    src="/themes/theme-liquid-glass/assets/iris.webp"
+    alt="浅紫色的阴影从左下延伸到右上方的暖色亮部"
+  />
+  <figcaption>图一　日间壁纸。右上角的杏色很亮，适合留白。</figcaption>
+</figure>
+<p>
+  如果只盯着图里最亮的一块，我很容易把链接也涂成杏色。放到白纸上才发现，几乎读不出那几个字。后来我把浅色和深色两个版本并在一起，看同一条光带如何穿过画面。
+</p>
+<div data-type="gallery">
+  <div
+    data-type="gallery-group"
+    style="
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    "
+  >
+    <div data-aspect-ratio="1.6">
+      <img
+        data-type="gallery-image"
+        src="/themes/theme-liquid-glass/assets/iris.webp"
+        alt="白天的淡紫与杏色"
+      />
+    </div>
+    <div data-aspect-ratio="1.6">
+      <img
+        data-type="gallery-image"
+        src="/themes/theme-liquid-glass/assets/iris-dark.webp"
+        alt="夜里的深紫与琥珀色"
+      />
+    </div>
+  </div>
+</div>
+<div class="columns" style="display: flex; flex-wrap: wrap; gap: 1em">
+  <div class="column" style="flex: 1 1 14em">
+    <p><strong>靠窗读</strong></p>
+    <p>纸面亮，浅色的笔迹会消失。我会加深链接，给它留一条细下划线。</p>
+  </div>
+  <div class="column" style="flex: 1 1 14em">
+    <p><strong>开灯读</strong></p>
+    <p>屋里暗，纯白的小字显得发光。我会把旁注调暗一点，让正文先被看到。</p>
+  </div>
+</div>
+<h3 id="swatches">试排记录</h3>
+<p>下面是三份对照稿的排版参数。手机上可以横向滑动表格，核对最右边一列。</p>
+<div
+  class="halo-table-wrapper"
+  role="region"
+  aria-label="三份试排稿的参数"
+  tabindex="0"
+>
+  <table>
+    <thead>
+      <tr>
+        <th>稿件</th>
+        <th>纸色</th>
+        <th>正文大小</th>
+        <th>行高</th>
+        <th>段落间距</th>
+        <th>每行字数</th>
+        <th>校样编号</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>晨间</td>
+        <td>米白</td>
+        <td>16px</td>
+        <td>1.85</td>
+        <td>0.9em</td>
+        <td>36</td>
+        <td>PRINT_01_MORNING</td>
+      </tr>
+      <tr>
+        <td>傍晚</td>
+        <td>浅紫</td>
+        <td>16px</td>
+        <td>1.95</td>
+        <td>1em</td>
+        <td>40</td>
+        <td>PRINT_02_TWILIGHT</td>
+      </tr>
+      <tr>
+        <td>深夜</td>
+        <td>墨灰</td>
+        <td>17px</td>
+        <td>1.9</td>
+        <td>1.1em</td>
+        <td>38</td>
+        <td>PRINT_03_MIDNIGHT</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<h2 id="proof">合上书之前</h2>
+<p>试排时，我按这个顺序读三遍。</p>
+<ol>
+  <li>第一遍只读标题，看看小节能不能连成一条线。</li>
+  <li>
+    第二遍从中间随便挑一段。
+    <ul>
+      <li>停在段尾，看看下一行会不会找错。</li>
+      <li>遇到生词，在页边记一笔。</li>
+    </ul>
+  </li>
+  <li>最后用一只手握住手机，再读一遍脚注。</li>
+</ol>
+<h3 id="checklist">留给明天的清单</h3>
+<ul data-type="taskList">
+  <li data-type="taskItem" data-checked="true">
+    <label
+      ><input type="checkbox" checked disabled aria-label="比较日间和夜间版本"
+    /></label>
+    <div><p>把日间和夜间的版本并排放好。</p></div>
+  </li>
+  <li data-type="taskItem" data-checked="true">
+    <label
+      ><input type="checkbox" checked disabled aria-label="标注图注"
+    /></label>
+    <div><p>在每张单独出现的图片下补一句图注。</p></div>
+  </li>
+  <li data-type="taskItem" data-checked="false">
+    <label
+      ><input type="checkbox" disabled aria-label="在室外再读一遍"
+    /></label>
+    <div>
+      <p>找一个有阳光的午后，在室外再读一遍，特别留意目录中较长的一行。</p>
+    </div>
+  </li>
+</ul>
+<details>
+  <summary>为什么还要保留旧稿？</summary>
+  <p>
+    过了几天，记忆里的纸总比实际的白。把旧稿摊开，才知道那次改动究竟落在字重、行距，还是窗帘拉开的那几厘米。
+  </p>
+  <dl>
+    <dt>行长</dt>
+    <dd>目光从一行的开头走到结尾的距离。</dd>
+    <dt>行距</dt>
+    <dd>相邻两行文字之间留出的空隙。</dd>
+  </dl>
+</details>
+<h3 id="styles">一份可以带走的样式</h3>
+<p>
+  这三行可以直接放进样式表。更详细的变量说明见
+  <a
+    href="https://docs.halo.run/developer-guide/theme/content-styles"
+    target="_blank"
+    rel="noopener noreferrer"
+    >Halo 内容样式文档</a
+  >。
+</p>
+<pre tabindex="0"><code class="language-css">.halo-content {
+  --halo-content-line-height: 1.95;
+  --halo-content-paragraph-gap: 1em;
+  --halo-content-surface: color-mix(in srgb, var(--accent) 8%, transparent);
+}</code></pre>
+<hr />
+<p>
+  现在我会把书放在窗边，书签仍夹在那一页。明天再翻开时，如果能一眼找回昨天停下来的地方，这次试排就值了。
+</p>
+<section class="footnotes" aria-label="脚注">
+  <ol>
+    <li id="note-light">
+      这里的两种光线分别指窗边的自然光和室内的台灯。两次试读用的都是同一本书。
+      <a href="#ref-light" aria-label="返回脚注一的引用位置">↩</a>
+    </li>
+  </ol>
+</section>

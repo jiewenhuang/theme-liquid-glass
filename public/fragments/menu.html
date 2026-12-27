@@ -1,0 +1,18 @@
+<ul th:fragment="children(items)">
+  <li
+    th:each="link : ${items}"
+    th:if="${(link.status.href != '/moments' or momentsOn) and (link.status.href != '/photos' or photosOn) and (link.status.href != '/links' or linksOn)}"
+  >
+    <a
+      th:href="@{${link.status.href}}"
+      th:text="${link.status.displayName}"
+      th:target="${link.spec.target?.value}"
+      rel="noopener"
+    ></a>
+    <th:block th:unless="${#lists.isEmpty(link.children)}">
+      <th:block
+        th:replace="~{fragments/menu :: children(${link.children})}"
+      ></th:block>
+    </th:block>
+  </li>
+</ul>

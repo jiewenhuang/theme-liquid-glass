@@ -1,0 +1,81 @@
+/* The dialog only handles dismissal and focus. GlassSearch owns the entire surface. */
+html:has(#site-search[open]) {
+  overflow: hidden;
+}
+#site-search {
+  --search-top: clamp(5rem, 17svh, 11rem);
+  position: fixed;
+  inset: var(--search-top) 0 auto;
+  margin: 0 auto;
+  padding: 0;
+  width: min(37.5rem, 100% - 2.25rem);
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  outline: none;
+}
+.site-search-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+#site-search::backdrop {
+  background: light-dark(#29223640, #0c081a70);
+  backdrop-filter: blur(7px);
+}
+.site-search-field {
+  flex: 1;
+  min-width: 0;
+}
+#site-search .site-search-close {
+  flex: none;
+  padding: 0;
+  width: 48px;
+}
+#site-search
+  [data-opaque="true"]
+  :is(.site-search-close, .site-search-field > [data-glass-host]) {
+  background: var(--solid);
+  color: var(--ink);
+}
+/* The input fills just part of a changing pill. Keep focus inside the glass. */
+#site-search input:focus-visible {
+  outline: none;
+  caret-color: currentColor;
+}
+#site-search [data-glass-host]:has(input:focus-visible) svg.opacity-60 {
+  opacity: 1;
+}
+#site-search [role="listbox"] {
+  max-height: clamp(
+    3rem,
+    var(--search-height, 100dvh) - var(--search-top) - 7.5rem,
+    21rem
+  );
+}
+#site-search [role="option"] .truncate {
+  font-size: 0.875rem;
+}
+#site-search [role="option"] .truncate + .truncate {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+#site-search [role="option"] > span:nth-child(3) {
+  opacity: 0.72;
+}
+#site-search .site-search-field button:hover {
+  color: inherit;
+}
+@media (max-width: 40rem), (max-height: 32rem) {
+  #site-search {
+    --search-top: max(1.25rem, env(safe-area-inset-top));
+    width: calc(100% - 1.75rem);
+  }
+  .site-search-row {
+    gap: 8px;
+  }
+}

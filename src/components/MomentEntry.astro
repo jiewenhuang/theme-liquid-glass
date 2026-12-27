@@ -1,0 +1,76 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Icon from "./Icon.astro";
+interface Props {
+  detail?: boolean;
+}
+const { detail = false } = Astro.props;
+---
+
+<article
+  class:list={["moment-entry", { "moment-full": detail }]}
+  th:with="content=${moment.spec.content},date=${moment.spec.releaseTime ?: moment.metadata.creationTimestamp},url=@{/moments/{name}(name=${moment.metadata.name})}"
+>
+  <header>
+    <time th:attr="datetime=${date}">
+      <span th:text="${#dates.format(date, 'MM.dd')}"></span>
+      <span th:text="${#dates.format(date, 'yyyy · HH:mm')}"></span>
+    </time>
+    <span class="moment-owner" th:text="${moment.owner?.displayName}"></span>
+  </header>
+  <div class="moment-body">
+    <div class="moment-text" th:utext="${content.html}"></div>
+    <div class="moment-media" th:unless="${#lists.isEmpty(content.medium)}">
+      <HaloBlock th:each="media, i : ${content.medium}">
+        <a
+          th:if="${media.type.name == 'PHOTO'}"
+          th:href={detail ? "${media.url}" : "${url}"}
+          target={detail ? "_blank" : undefined}
+          rel={detail ? "noopener" : undefined}
+        >
+          <img
+            loading="lazy"
+            decoding="async"
+            th:src="${media.url}"
+            th:alt="#{moments.image(${i.count})}"
+          />
+        </a>
+        <video
+          th:if="${media.type.name == 'VIDEO'}"
+          th:src="${media.url}"
+          controls
+          playsinline
+          preload="metadata"
+        ></video>
+        <audio
+          th:if="${media.type.name == 'AUDIO'}"
+          th:src="${media.url}"
+          controls
+          preload="none"
+        ></audio>
+      </HaloBlock>
+    </div>
+    <footer>
+      <a
+        class="moment-tag"
+        th:each="name : ${moment.spec.tags}"
+        th:href="@{/moments(tag=${name})}"
+        th:text="|#${name}|"
+      ></a>
+      {!detail && (
+        <a
+          class="moment-open"
+          th:href="${url}"
+          th:attr="aria-label=#{moments.details(${#dates.format(date,'yyyy.MM.dd HH:mm')})}"
+        >
+          <span th:if="${haloCommentEnabled and (moment.stats?.approvedComment ?: 0) gt 0}">
+            <Icon name="comment" />
+            <span th:text="${moment.stats?.approvedComment ?: 0}"></span>
+          </span>
+          <span th:text="#{moments.open}"></span>
+          <Icon name="arrow-right" />
+        </a>
+      )}
+    </footer>
+  </div>
+</article>

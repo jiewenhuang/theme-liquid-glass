@@ -1,0 +1,99 @@
+---
+import PageHead from "../components/PageHead.astro";
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import CollectionComments from "../components/CollectionComments.astro";
+---
+
+<Layout contentClass="photo-view">
+  <PageHead
+    slot="head"
+    title="${title}"
+    path="${#strings.substringBefore(photoUrl.detail(photo) + '?','?')}"
+    image="${photo.spec.url}"
+    description="${photo.spec.description}"
+  />
+  <header class="photo-head">
+    <a class="collection-back" th:href="@{${backUrl}}">
+      <Icon name="arrow-left" />
+      <span th:text="#{photos.title}"></span>
+    </a>
+    <span th:text="|${position} / ${total}|"></span>
+    <a th:href="${photo.spec.url}" target="_blank" rel="noopener" data-no-swup>
+      <span th:text="#{photos.original}"></span>
+      <Icon name="arrow-right-up" />
+    </a>
+  </header>
+  <figure class="photo-stage">
+    <a th:href="${photo.spec.url}" target="_blank" rel="noopener" data-no-swup>
+      <img th:src="${photo.spec.url}" th:alt="${title}" fetchpriority="high" />
+    </a>
+    <figcaption>
+      <h1 th:text="${title}"></h1>
+      <p
+        th:if="${!#strings.isEmpty(photo.spec.description)}"
+        th:text="${photo.spec.description}"
+      ></p>
+      <div
+        class="camera-info"
+        th:if="${photo.exif != null}"
+        th:with="exif=${photo.exif}"
+      >
+        <span th:if="${!#strings.isEmpty(exif.model)}">
+          <Icon name="camera" />
+          <span th:text="${exif.model}"></span>
+        </span>
+        <span
+          th:if="${exif.focalLength != null}"
+          th:text="|${exif.focalLength} mm|"
+        ></span>
+        <span
+          th:if="${exif.fNumber != null}"
+          th:text="|ƒ/${exif.fNumber}|"
+        ></span>
+        <span
+          th:if="${exif.exposureTime != null}"
+          th:text="|${exif.exposureTime} s|"
+        ></span>
+        <span th:if="${exif.iso != null}" th:text="|ISO ${exif.iso}|"></span>
+      </div>
+    </figcaption>
+  </figure>
+  <nav
+    class="photo-strip"
+    th:if="${total gt 1}"
+    th:attr="aria-label=#{photos.near}"
+  >
+    <a
+      rel="prev"
+      th:if="${prev != null}"
+      th:href="@{${photoUrl.detail(prev)}}"
+      th:attr="aria-label=#{photos.prev}"
+    >
+      <Icon name="arrow-left" />
+    </a>
+    <ul>
+      <li th:each="item : ${neighbors}">
+        <a
+          th:href="@{${photoUrl.detail(item)}}"
+          th:attr="aria-current=${photo.metadata.name == item.metadata.name ? 'page' : null}"
+        >
+          <img
+            th:src="${#strings.isEmpty(item.spec.cover) ? item.spec.url : item.spec.cover}"
+            th:attr="data-original=${item.spec.url}"
+            th:alt="${item.spec.displayName} ?: #{photos.untitled}"
+          />
+        </a>
+      </li>
+    </ul>
+    <a
+      rel="next"
+      th:if="${next != null}"
+      th:href="@{${photoUrl.detail(next)}}"
+      th:attr="aria-label=#{photos.next}"
+    >
+      <Icon name="arrow-right" />
+    </a>
+  </nav>
+  <CollectionComments kind="Photo" />
+</Layout>

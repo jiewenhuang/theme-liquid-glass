@@ -1,7 +1,8 @@
 ---
 import "../styles/global.css";
-import Footer from "../components/Footer.astro";
-import Header from "../components/Header.astro";
+import Navigation from "../components/Navigation.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { HaloFooter } from "@halo-sigs/astro-halo/components";
 
 interface Props {
   pageTitle?: string;
@@ -14,42 +15,117 @@ const titleMessage = pageTitleKey && `#{${pageTitleKey}}`;
 ---
 
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}">
+<html
+  th:lang="${#locale.toLanguageTag}"
+  th:with="appearance=${theme.config.appearance},separate=${appearance?.accentMode == 'separate'},baseColor=${appearance?.accent ?: ''},nightColor=${appearance?.accentDark ?: ''}"
+  th:attr="data-accent=${(separate or appearance?.accentMode == 'custom') and baseColor.matches('#[0-9a-fA-F]{6}') ? baseColor : null},data-accent-dark=${separate and nightColor.matches('#[0-9a-fA-F]{6}') ? nightColor : null}"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <script is:inline>
-      (function () {
-        var stored = localStorage.getItem("theme");
-        var prefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)",
-        ).matches;
-        const dark = stored === "dark" || (!stored && prefersDark);
-        document.documentElement.classList.add(dark ? "dark" : "light");
-      })();
-    </script>
-    {titleMessage && (
+    {titleMessage && !Astro.slots.has("head") && (
       <title th:text={`|${titleMessage} - \${site.title}|`}></title>
     )}
+    <link
+      th:if="${#strings.isEmpty(site.favicon)}"
+      rel="icon"
+      type="image/svg+xml"
+      href="/themes/theme-liquid-glass/assets/prism.svg"
+    />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const { accent, accentDark } = root.dataset;
+        if (accent) root.style.setProperty("--day-color", accent);
+        if (accentDark || accent)
+          root.style.setProperty("--night-color", accentDark || accent);
+        let mode;
+        try {
+          mode = localStorage.getItem("liquid-mode");
+        } catch {}
+        root.classList.toggle(
+          "dark",
+          mode
+            ? mode === "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches,
+        );
+        root.classList.toggle("light", !root.classList.contains("dark"));
+        // Avoid flashing an expanded menu during startup. If the entry
+        // module fails to load, expose the server-rendered links again.
+        root.classList.add("js");
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            if (!document.querySelector(".mast[data-nav-ready]"))
+              root.classList.remove("js");
+          },
+          { once: true },
+        );
+      })();
+    </script>
     <slot name="head" />
   </head>
-  <body>
-    <Header />
-    <main class="layout-main">
-      <article
-        class="page-shell"
-        th:attr="data-resource-group=${_resourceReference?.group},data-resource-kind=${_resourceReference?.kind},data-resource-name=${_resourceReference?.name}"
-      >
-        {(titleMessage || pageTitle) && (
-          <header class="page-heading">
-            <h1 th:text={titleMessage}>{pageTitle}</h1>
-          </header>
-        )}
-        <div class:list={["page-content", contentClass]}>
-          <slot />
-        </div>
-      </article>
-    </main>
-    <Footer />
+  <body
+    id="top"
+    th:with="blurInput=${#strings.toString(appearance?.wallpaperBlur ?: 6)},blur=${blurInput.matches('[0-9]|1[0-9]|2[0-4]') ? blurInput : '6'},
+      custom=${!#strings.isEmpty(appearance?.wallpaper) or !#strings.isEmpty(appearance?.wallpaperDark)},
+      legacyVeil=${appearance?.veil == 'none' ? 0 : (appearance?.veil == 'strong' ? (custom ? 76 : 42) : (appearance?.veil == 'soft' ? (custom ? 68 : 5.5) : 15))},
+      veilInput=${#strings.toString(appearance?.veilOpacity ?: '')},
+      veil=${veilInput.matches('[0-9]|[1-9][0-9]|100') ? #conversions.convert(veilInput,'Integer') : legacyVeil}"
+    th:data-archives="${site.routes.archivesUri}"
+    th:data-categories="${site.routes.categoriesUri}"
+    th:data-tags="${site.routes.tagsUri}"
+    th:attr="data-layout=${theme.config.layout?.home ?: 'single'},data-lens=${appearance?.lens != false},data-wall-exposed=${custom and veil lt 60 ? 'true' : null},data-opaque=${appearance?.opaque}"
+  >
+    <div
+      class="wallpaper"
+      aria-hidden="true"
+      th:style="|--wall-filter:${blur == '0' ? 'none' : 'blur(' + blur + 'px)'};--wall-radius:${blur}px;--wall-veil:${veil}%|"
+      th:with="dayWall=${appearance?.wallpaper ?: appearance?.wallpaperDark},nightWall=${appearance?.wallpaperDark ?: dayWall},shared=${!#strings.isEmpty(dayWall) and dayWall == nightWall}"
+    >
+      <img
+        th:if="${!shared}"
+        class="day"
+        th:classappend="${!#strings.isEmpty(dayWall) ? 'custom' : null}"
+        alt=""
+        th:src="${dayWall ?: '/themes/theme-liquid-glass/assets/iris.webp'}"
+      />
+      <img
+        th:if="${!shared}"
+        class="night"
+        th:classappend="${!#strings.isEmpty(nightWall) ? 'custom' : null}"
+        alt=""
+        th:src="${nightWall ?: '/themes/theme-liquid-glass/assets/iris-dark.webp'}"
+      />
+      <img class="custom" th:if="${shared}" alt="" th:src="${dayWall}" />
+      <span class="veil"></span>
+    </div>
+    <Navigation />
+    <div class="page-flow">
+      <main id="swup" tabindex="-1">
+        <article
+          class="page-shell"
+          th:attr="data-resource-group=${_resourceReference?.group},data-resource-kind=${_resourceReference?.kind},data-resource-name=${_resourceReference?.name}"
+        >
+          {(titleMessage || pageTitle) && (
+            <header>
+              <h1 th:text={titleMessage}>{pageTitle}</h1>
+            </header>
+          )}
+          <div class:list={["page-content", contentClass]}>
+            <slot />
+          </div>
+        </article>
+      </main>
+      <SiteFooter />
+    </div>
+    <dialog
+      id="site-search"
+      th:attr="aria-label=#{nav.search},data-placeholder=#{search.placeholder},data-content=#{search.content},data-categories=#{categories.title},data-tags=#{tags.title},data-empty=#{search.empty},data-failed=#{search.failed},data-close=#{article.close},data-widget=${pluginFinder.available('PluginSearchWidget')}"
+    ></dialog>
+    <HaloFooter />
+    <script>
+      import "../scripts/transitions";
+    </script>
   </body>
 </html>

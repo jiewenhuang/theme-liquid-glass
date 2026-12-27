@@ -29,7 +29,7 @@ test("finds transitive SSR importers that reach a fixed page", () => {
 
 test("does not classify a disconnected client module as a page dependency", () => {
   const client = module(path.resolve("src/client/theme.ts"));
-  const component = module(path.resolve("src/components/Theme.vue"));
+  const component = module(path.resolve("src/components/Theme.tsx"));
   client.importers.add(component);
 
   assert.equal(
@@ -38,6 +38,21 @@ test("does not classify a disconnected client module as a page dependency", () =
       new Set([path.resolve("src/pages/index.astro")]),
     ).size,
     0,
+  );
+});
+
+test("stops at stylesheet watchers but follows direct page dependencies", () => {
+  const first = path.resolve("src/pages/index.astro");
+  const second = path.resolve("src/pages/post.astro");
+  const component = module(path.resolve("src/components/HomeSidebar.astro"));
+  const style = module(path.resolve("src/styles/global.css"));
+  component.importers.add(module(first));
+  component.importers.add(style);
+  style.importers.add(module(second));
+
+  assert.deepEqual(
+    affectedEntrypoints([component], new Set([first, second])),
+    new Set([first]),
   );
 });
 

@@ -1,19 +1,63 @@
 ---
+import PageHead from "../components/PageHead.astro";
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
 import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
 ---
 
-<Layout pageTitleKey="categories.title">
-  <nav class="taxonomy-list" th:attr="aria-label=#{categories.title}">
-    <div th:each="category : ${categories}" class="taxonomy-list__item">
-      <a
-        class="taxonomy-list__link"
-        th:href="@{${category.status.permalink}}"
-        th:text="${category.spec.displayName}"
-      ></a>
-      <span
-        class="taxonomy-list__count"
-        th:text="${category.postCount == 1} ? #{posts.one} : #{posts.count(${category.postCount})}"
-      ></span>
-    </div>
-  </nav>
+<Layout contentClass="term-index">
+  <PageHead
+    slot="head"
+    title="#{categories.title}"
+    path="${site.routes.categoriesUri}"
+  />
+  <HaloBlock th:with="nodes=${categories.?[spec.hideFromList != true]}">
+    <header class="term-heading">
+      <h1 th:text="#{categories.title}"></h1>
+      <span class="archive-total" th:text="${#lists.size(nodes)}"></span>
+    </header>
+    <p
+      class="empty"
+      th:if="${#lists.isEmpty(nodes)}"
+      th:text="#{categories.empty}"
+    ></p>
+    <nav
+      class="category-tree"
+      th:unless="${#lists.isEmpty(nodes)}"
+      th:attr="aria-label=#{categories.title}"
+    >
+      <ul th:fragment="branches(nodes)" role="list">
+        <li
+          th:each="node : ${nodes}"
+          th:with="children=${node.children?.?[spec.hideFromList != true]},branch=${!#lists.isEmpty(children)}"
+        >
+          <a th:href="@{${node.status.permalink}}">
+            <Icon name="folder-2" />
+            <span
+              class="category-name"
+              th:text="${node.spec.displayName}"
+            ></span>
+            <span
+              class="term-count"
+              aria-hidden="true"
+              th:text="${node.postCount}"
+            ></span>
+            <span
+              class="sr-only"
+              th:text="${node.postCount == 1} ? #{posts.one} : #{posts.count(${node.postCount})}"
+            ></span>
+            <HaloBlock th:unless="${branch}">
+              <Icon name="right" />
+            </HaloBlock>
+          </a>
+          <details th:if="${branch}">
+            <summary th:attr="aria-label=#{categories.children(${node.spec.displayName})}">
+              <Icon name="down" />
+            </summary>
+            <HaloBlock th:replace="~{:: branches(${children})}" />
+          </details>
+        </li>
+      </ul>
+    </nav>
+  </HaloBlock>
 </Layout>

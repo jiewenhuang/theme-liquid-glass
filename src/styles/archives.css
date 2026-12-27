@@ -1,0 +1,84 @@
+.archive-header,
+.archive-header #list-heading,
+.archive-year > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.archive-header,
+.archive-year > header {
+  justify-content: space-between;
+}
+.archive-header #list-heading {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.archive-header h1 {
+  font-size: 1.25rem;
+}
+.archive-total,
+.archive-year header span,
+.archive-year time {
+  font-size: 0.765625rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--soft) 83%, transparent);
+}
+.year-filter :is(.category-select, summary) {
+  width: 8rem;
+}
+.archive-year + .archive-year {
+  margin-top: 30px;
+}
+.archive-year > header {
+  margin: 0 0 7px;
+}
+.archive-year h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.archive-year header span {
+  font-size: 0.75rem;
+}
+.archive-year a {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 1rem;
+  gap: 14px;
+  align-items: baseline;
+  padding: 9px 12px;
+  margin-inline: -12px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  border-radius: 10px;
+}
+.archive-year .icon {
+  align-self: center;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.15s,
+    transform 0.18s ease-out;
+}
+.archive-year a:is(:hover, :focus-visible) {
+  background: var(--highlight);
+  color: var(--ink);
+}
+.archive-year a:is(:hover, :focus-visible) .icon {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 40rem) {
+  .archive-year a {
+    padding: 11px 8px;
+    margin-inline: -8px;
+    grid-template-columns: 2.55rem minmax(0, 1fr);
+    gap: 10px;
+  }
+  .archive-year .icon {
+    display: none;
+  }
+  .year-filter :is(.category-select, summary) {
+    width: 7.25rem;
+  }
+}

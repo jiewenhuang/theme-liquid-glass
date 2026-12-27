@@ -1,5 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "vue"],
-  "ignorePatterns": [".astro/**", "dist/**", "templates/**", "workplace/**"]
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "ignorePatterns": [
+    "src/components/liquid-glass/**",
+    ".astro/**",
+    "dist/**",
+    "templates/**",
+    "workplace/**"
+  ]
 }

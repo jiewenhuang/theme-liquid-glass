@@ -105,15 +105,15 @@ test("absolutizes Vite and Astro Island development URLs only", () => {
   const html = [
     '<script type="module" src="/@vite/client"></script>',
     '<script type="module" src="/src/styles/global.css"></script>',
-    '<astro-island component-url="/src/components/App.vue" renderer-url="/node_modules/@astrojs/vue/client.js"></astro-island>',
+    '<astro-island component-url="/src/components/App.tsx" renderer-url="/node_modules/@astrojs/react/client.js" before-hydration-url="/@id/astro:before-hydration"></astro-island>',
     '<a href="/post/example">Read</a>',
-    '<img src="/themes/astro-starter/assets/logo.svg">',
+    '<img src="/themes/theme-liquid-glass/assets/logo.svg">',
   ].join("");
 
   const output = absolutizeDevUrls(
     html,
     "http://localhost:4321",
-    "/themes/astro-starter",
+    "/themes/theme-liquid-glass",
   );
 
   assert.match(output, /src="http:\/\/localhost:4321\/@vite\/client"/);
@@ -123,14 +123,18 @@ test("absolutizes Vite and Astro Island development URLs only", () => {
   );
   assert.match(
     output,
-    /component-url="http:\/\/localhost:4321\/src\/components\/App.vue"/,
+    /component-url="http:\/\/localhost:4321\/src\/components\/App.tsx"/,
   );
   assert.match(
     output,
-    /renderer-url="http:\/\/localhost:4321\/node_modules\/@astrojs\/vue\/client.js"/,
+    /renderer-url="http:\/\/localhost:4321\/node_modules\/@astrojs\/react\/client.js"/,
+  );
+  assert.match(
+    output,
+    /before-hydration-url="http:\/\/localhost:4321\/@id\/astro:before-hydration"/,
   );
   assert.match(output, /href="\/post\/example"/);
-  assert.match(output, /src="\/themes\/astro-starter\/assets\/logo.svg"/);
+  assert.match(output, /src="\/themes\/theme-liquid-glass\/assets\/logo.svg"/);
   assert.deepEqual(findRelativeDevUrls(output), []);
 });
 
@@ -163,7 +167,7 @@ test("rewrites srcset and CSS URLs without serializing Halo dialect markup", () 
 test("preserves regular Halo routes, public assets, data URLs and anchors", () => {
   const html = [
     '<a href="/posts/example">Post</a>',
-    '<img src="/themes/astro-starter/assets/logo.svg">',
+    '<img src="/themes/theme-liquid-glass/assets/logo.svg">',
     '<img src="data:image/svg+xml,%3Csvg%3E">',
     '<a href="#comments">Comments</a>',
     '<a href="/@jevon">Profile</a>',

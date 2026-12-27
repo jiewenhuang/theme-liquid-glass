@@ -1,0 +1,56 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+---
+
+<Layout contentClass="error-page">
+  <Fragment slot="head">
+    <title th:text="|${error.status} · ${site.title}|"></title>
+    <meta
+      th:unless="${site.seo.blockSpiders}"
+      name="robots"
+      content="noindex"
+    />
+  </Fragment>
+  <HaloBlock th:with="missing=${error.status == 404},denied=${error.status == 403}">
+    <div class="error-sign" aria-hidden="true">
+      <svg viewBox="0 0 210 64" fill="none">
+        <path
+          d="M4 43C25 44 42 21 30 19S21 45 56 32M154 32C172 32 174 13 201 17"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-dasharray="2 5"
+        />
+        <circle cx="4" cy="43" r="3" fill="currentColor" />
+        <path d="m208 10-5 15-3-7-7-3z" fill="currentColor" />
+      </svg>
+      <span th:text="${error.status}"></span>
+    </div>
+    <div>
+      <h1 th:text="${missing} ? #{error.missing} : (${denied} ? #{error.denied} : #{error.title})"></h1>
+      <p th:text="${missing} ? #{error.missingHint} : (${denied} ? #{error.deniedHint} : #{error.hint})"></p>
+    </div>
+    <div class="error-actions">
+      <a href="/">
+        <Icon name="home-2" />
+        <span th:text="#{error.home}"></span>
+      </a>
+      <button
+        type="button"
+        hidden
+        data-error-search
+        aria-haspopup="dialog"
+        aria-controls="site-search"
+      >
+        <Icon name="search" />
+        <span th:text="#{error.search}"></span>
+      </button>
+    </div>
+    <button type="button" class="error-back" hidden>
+      <Icon name="arrow-left" />
+      <span th:text="#{error.back}"></span>
+    </button>
+  </HaloBlock>
+</Layout>

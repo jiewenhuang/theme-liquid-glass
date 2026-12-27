@@ -1,0 +1,48 @@
+---
+import PageHead from "../components/PageHead.astro";
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Layout from "../layouts/Layout.astro";
+import CollectionHeader from "../components/CollectionHeader.astro";
+import ListResults from "../components/ListResults.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Layout contentClass="gallery">
+  <PageHead
+    slot="head"
+    title="${title}"
+    pager="photos"
+    path="${photoUrl == null ? '/photos' : photoUrl.list(#lists.isEmpty(param.group) ? null : param.group[0],pageNumber gt 1 ? pageNumber : 0,#lists.isEmpty(param.size) ? 0 : photos.size)}"
+  />
+  <HaloBlock th:if="${photoUrl != null}">
+    <CollectionHeader kind="photos" />
+    <ListResults kind="photos">
+      <p
+        class="empty"
+        th:if="${#lists.isEmpty(photos.items)}"
+        th:text="#{photos.empty}"
+      ></p>
+      <div class="contact-sheet" th:unless="${#lists.isEmpty(photos.items)}">
+        <a
+          class="print"
+          th:each="photo, i : ${photos.items}"
+          th:href="@{${photoUrl.detail(photo)}}"
+        >
+          <Icon name="pic" />
+          <img
+            th:src="${#strings.isEmpty(photo.spec.cover) ? photo.spec.url : photo.spec.cover}"
+            th:attr="loading=${i.index lt 3 ? 'eager' : 'lazy'},data-original=${photo.spec.url}"
+            alt=""
+            decoding="async"
+          />
+          <span th:text="${photo.spec.displayName} ?: #{photos.untitled}"></span>
+        </a>
+      </div>
+    </ListResults>
+  </HaloBlock>
+  <p
+    class="empty"
+    th:unless="${photoUrl != null}"
+    th:text="#{photos.upgrade}"
+  ></p>
+</Layout>

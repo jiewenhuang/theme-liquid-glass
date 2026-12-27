@@ -1,0 +1,85 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import Icon from "./Icon.astro";
+const fields = [
+  "displayName",
+  "url",
+  "logo",
+  "email",
+  "backlink",
+  "description",
+  "feedUrls",
+];
+---
+
+<HaloBlock th:with="outcome=${#lists.isEmpty(param.applied) ? null : param.applied[0]}">
+  <p
+    th:if="${outcome == 'disabled'}"
+    role="alert"
+    th:text="#{links.disabled}"
+  ></p>
+  <HaloBlock th:if="${linkApplicationEnabled == true}">
+    <p
+      th:if="${outcome == 'success'}"
+      role="status"
+      th:text="#{links.success}"
+    ></p>
+    <details
+      class="link-apply"
+      th:attr="open=${outcome == 'error' ? 'open' : null}"
+    >
+      <summary>
+        <Icon name="link-2" />
+        <span th:text="#{links.apply}"></span>
+        <Icon name="down" />
+      </summary>
+      <p
+        th:if="${outcome == 'error'}"
+        role="alert"
+        th:text="${#lists.isEmpty(param.message)} ? #{links.failed} : ${param.message[0]}"
+      ></p>
+      <form method="post" action="/links/apply/submit" data-no-swup>
+        <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+        {fields.map((name, i) => (
+          <label>
+            <span th:text={`#{links.${name}}`}></span>
+            {i > 4 ? (
+              <textarea name={name} rows="2"></textarea>
+            ) : (
+              <input
+                name={name}
+                type={i === 0 ? "text" : name === "email" ? "email" : "url"}
+                required={i < 2}
+              />
+            )}
+          </label>
+        ))}
+        <label>
+          <span th:text="#{links.captcha}"></span>
+          <input
+            name="captchaCode"
+            autocomplete="off"
+            required
+            minlength="5"
+            maxlength="5"
+          />
+        </label>
+        <button
+          type="button"
+          data-captcha
+          th:attr="aria-label=#{links.refresh}"
+        >
+          <img
+            loading="lazy"
+            src="/links/apply/captcha"
+            width="160"
+            height="48"
+            th:alt="#{links.captcha}"
+          />
+          <Icon name="refresh-2" />
+        </button>
+        <button type="submit" th:text="#{links.submit}"></button>
+      </form>
+    </details>
+  </HaloBlock>
+</HaloBlock>

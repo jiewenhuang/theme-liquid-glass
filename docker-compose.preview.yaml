@@ -1,0 +1,4 @@
+services:
+  halo:
+    volumes: !override
+      - ./workplace:/root/.halo2

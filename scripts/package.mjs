@@ -8,6 +8,7 @@ import { pathExists, walkFiles } from "../packages/astro-halo/src/files.ts";
 
 const files = Object.create(null);
 files["theme.yaml"] = await fs.readFile("theme.yaml");
+files["LICENSE"] = await fs.readFile("LICENSE");
 const theme = parse(files["theme.yaml"].toString("utf8"));
 const name = theme?.metadata?.name;
 const version = theme?.spec?.version;
@@ -18,6 +19,13 @@ for (const value of [name, version]) {
   ) {
     throw new Error("Expected metadata.name and spec.version in theme.yaml.");
   }
+}
+
+const releaseTag = process.env.HALO_RELEASE_TAG;
+if (releaseTag && releaseTag !== version && releaseTag !== `v${version}`) {
+  throw new Error(
+    `Release tag "${releaseTag}" does not match theme.yaml spec.version "${version}".`,
+  );
 }
 
 for (const optional of ["settings.yaml", "settings.yml"]) {

@@ -1,0 +1,119 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+import { parse } from "yaml";
+import settings from "../../settings.yaml?raw";
+import Icon from "./Icon.astro";
+
+// Resolve the icon allowlist at build time. Halo only emits the selected SVG.
+const profile = parse(settings).spec.forms.find(
+  (form: { group: string }) => form.group === "profile",
+);
+const links = profile.formSchema.find(
+  (field: { name: string }) => field.name === "links",
+);
+const icons: { value: string }[] = links.children.find(
+  (field: { name: string }) => field.name === "icon",
+).options;
+---
+
+<footer
+  class="credits"
+  id="footer"
+  th:with="options=${theme.config.footer},card=${options?.style != 'simple'},note=${options == null ? 'Powered by Halo' : options.note}"
+>
+  <div class="credit-inner" th:classappend="${card ? 'frost' : ''}">
+    <p class="copyright">
+      <span>
+        © <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span>{" "}
+        <a href="/" th:text="${site.title}"></a>
+      </span>
+      <span
+        class="credit-note"
+        th:if="${card and !#strings.isEmpty(note)}"
+        th:text="${note}"
+      ></span>
+    </p>
+    <div
+      class="credit-links"
+      th:if="${card}"
+      th:with="feed=${options?.rss != false and pluginFinder.available('PluginFeed')},top=${options?.backToTop != false}"
+    >
+      <HaloBlock th:if="${options?.socials != false}">
+        <HaloBlock th:each="link : ${theme.config.profile?.links}">
+          <a
+            th:if="${!#strings.isEmpty(link.label) and (#strings.startsWith(link.url, 'https://') or #strings.startsWith(link.url, 'http://'))}"
+            th:href="${link.url}"
+            th:attr="aria-label=${link.label},title=${link.label}"
+            target="_blank"
+            rel="noopener noreferrer me"
+            th:switch="${link.icon}"
+          >
+            {icons
+              .filter(({ value }) => value !== "link")
+              .map(({ value }) => (
+                <HaloBlock th:case={`'${value}'`}>
+                  <Icon name={value} />
+                </HaloBlock>
+              ))}
+            <HaloBlock th:case="*">
+              <Icon name="link" />
+            </HaloBlock>
+          </a>
+        </HaloBlock>
+      </HaloBlock>
+      <div
+        class="footer-tools"
+        th:if="${feed or top}"
+        th:attr="data-label=#{footer.tools}"
+      >
+        <a
+          th:if="${feed}"
+          href="/rss.xml"
+          data-no-swup
+          type="application/rss+xml"
+          th:attr="aria-label=#{footer.feed},title=#{footer.feed}"
+        >
+          <Icon name="rss-2" />
+        </a>
+        <a
+          th:if="${top}"
+          href="#top"
+          th:attr="aria-label=#{footer.top},title=#{footer.top}"
+        >
+          <Icon name="arrow-up" />
+        </a>
+      </div>
+    </div>
+    <HaloBlock th:with="icp=${#strings.trim(options?.icpNumber ?: '')},police=${#strings.trim(options?.policeNumber ?: '')}">
+      <div
+        class="credit-records"
+        th:if="${!icp.isEmpty() or !police.isEmpty()}"
+      >
+        <a
+          th:if="${!icp.isEmpty()}"
+          th:with="url=${#strings.trim(options.icpUrl ?: '')}"
+          th:href="${url.matches('https?://.+') ? url : 'https://beian.miit.gov.cn/'}"
+          th:text="${icp}"
+          target="_blank"
+          rel="noopener noreferrer"
+        ></a>
+        <a
+          th:if="${!police.isEmpty()}"
+          th:with="url=${#strings.trim(options.policeUrl ?: '')},code=${police.replaceAll('[^0-9]', '')},query=${'https://beian.mps.gov.cn/#/query/webSearch' + (code.isEmpty() ? '' : '?code=' + code)}"
+          th:href="${url.matches('https?://.+') ? url : query}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            th:if="${!#strings.isEmpty(options.policeIcon)}"
+            th:src="${options.policeIcon}"
+            width="16"
+            height="16"
+            alt=""
+          />
+          <span th:text="${police}"></span>
+        </a>
+      </div>
+    </HaloBlock>
+  </div>
+</footer>

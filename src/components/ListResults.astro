@@ -1,0 +1,40 @@
+---
+import { HaloBlock } from "@halo-sigs/astro-halo/components";
+interface Props {
+  kind:
+    | "home"
+    | "category"
+    | "author"
+    | "tag"
+    | "archive"
+    | "moments"
+    | "photos"
+    | "links";
+}
+const { kind } = Astro.props;
+const pager = {
+  archive: "archives",
+  moments: "moments",
+  photos: "photos",
+  home: "posts",
+  category: "posts",
+  author: "posts",
+  tag: "posts",
+  links: null,
+}[kind];
+---
+
+<div class:list={["list-frame", { frost: kind === "home" }]}>
+  <div id="list-results" data-kind={kind} tabindex="-1">
+    <slot>
+      <HaloBlock th:replace="~{fragments/post-list}" />
+    </slot>
+  </div>
+</div>
+<div id="list-pagination">
+  {pager && (
+    <HaloBlock
+      th:replace={`~{fragments/pagination :: pagination(\${${pager}})}`}
+    />
+  )}
+</div>
